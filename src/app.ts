@@ -41,6 +41,7 @@ import { ADMIN_COOKIE, adminPasscode, adminToken, isAdmin } from "./lib/admin.js
 import { toCsv, OWNER_EMAIL } from "./lib/email.js";
 
 export const app = express();
+export default app;
 
 app.disable("x-powered-by");
 app.use(express.urlencoded({ extended: true, limit: "256kb" }));

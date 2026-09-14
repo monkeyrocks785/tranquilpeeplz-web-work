@@ -1,0 +1,12 @@
+node_modules/
+.git/
+dist/
+build/
+requirements_by_client/
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.local
+.vercel/
+coverage/

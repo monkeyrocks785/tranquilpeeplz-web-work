@@ -10,7 +10,7 @@ export const ADMIN_COOKIE = "tp_admin";
 const DEFAULT_PASSCODE = "peeplz-admin";
 
 export function adminPasscode(): string {
-  return process.env.ADMIN_PASSCODE || DEFAULT_PASSCODE;
+  return (process.env.ADMIN_PASSCODE || DEFAULT_PASSCODE).trim();
 }
 
 export function adminToken(): string {

@@ -40,3 +40,5 @@ requirements_by_client/
 
 # Coverage
 coverage/
+.vercel
+.env*
