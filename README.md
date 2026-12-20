@@ -90,5 +90,19 @@ from `src/app/layout.tsx`; logos are copied into `public/`.
 
 ## Deployment
 
-Vercel, region `iad1` (see `vercel.json`). Push to `next` for a preview
-deployment; `master` remains production until the merge.
+Vercel, region `iad1`. Push to `next` for a preview deployment; `master`
+remains production until the merge.
+
+Project-specific bits that must stay in place:
+
+- `vercel.json` pins `"framework": "nextjs"` — the Vercel project was
+  created for the old Express app and would otherwise search for an
+  `app/index/server.ts` entrypoint after the build and fail.
+- `package.json` keeps a `vercel-build` script — the project's build
+  command is `npm run vercel-build`.
+- Environment variables must exist in **Preview** scope as well as
+  Production (`vercel env add <name> preview`); preview builds read
+  `DATABASE_URL` at build time and the full set at runtime.
+- Preview deployments are gated by Vercel Authentication (Deployment
+  Protection) because they run against the real database — log in to
+  your Vercel account to review them.
