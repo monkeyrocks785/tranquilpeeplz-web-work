@@ -7,8 +7,10 @@ node_modules/
 .env.production.local
 
 # Build outputs
+.next/
 dist/
 build/
+out/
 *.tsbuildinfo
 
 # IDE/Editor
@@ -42,3 +44,25 @@ requirements_by_client/
 coverage/
 .vercel
 .env*
+
+# --- project specific (from old repo) ---
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+
+# Logs
+*.log
