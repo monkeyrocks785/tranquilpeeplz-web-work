@@ -5,7 +5,13 @@ import { submitApplication, type ApplyState } from "@/app/jobs/actions";
 
 const initialState: ApplyState = { status: "idle" };
 
-export function ApplyForm({ jobTitle }: { jobTitle: string }) {
+export function ApplyForm({
+  jobId,
+  jobTitle,
+}: {
+  jobId: string;
+  jobTitle: string;
+}) {
   const [state, formAction, pending] = useActionState(
     submitApplication,
     initialState,
@@ -25,7 +31,7 @@ export function ApplyForm({ jobTitle }: { jobTitle: string }) {
 
   return (
     <form action={formAction} className="grid gap-4">
-      <input type="hidden" name="jobId" value={state.jobId ?? ""} />
+      <input type="hidden" name="jobId" value={jobId} />
 
       <div>
         <label htmlFor="app-name" className="field-label">

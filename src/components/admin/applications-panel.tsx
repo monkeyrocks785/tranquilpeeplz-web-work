@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { io } from "next/cache";
 import { db } from "@/lib/db";
 import { applications, jobs } from "@/lib/db/schema";
 import { desc, eq } from "drizzle-orm";
@@ -16,6 +17,9 @@ const BADGE: Record<string, string> = {
 };
 
 export async function ApplicationsPanel() {
+  /* Keeps the `timeAgo()` read out of the prerender — see jobs-panel. */
+  await io();
+
   let rows: Array<{
     id: string;
     status: string;

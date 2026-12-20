@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { db } from "@/lib/db";
 import { contactMessages } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
@@ -5,6 +6,9 @@ import { markMessageRead, deleteMessage } from "@/app/admin/actions";
 import { timeAgo } from "@/lib/utils";
 
 export async function MessagesPanel() {
+  /* Keeps the `timeAgo()` read out of the prerender — see jobs-panel. */
+  await io();
+
   let rows: Array<{
     id: string;
     name: string;

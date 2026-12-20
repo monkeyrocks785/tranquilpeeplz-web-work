@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 
 const COOKIE = "tp_admin";
 const MAX_AGE = 60 * 60 * 12; // 12 hours
@@ -50,6 +51,9 @@ export async function destroySession(): Promise<void> {
 
 /** True when a valid, unexpired admin session cookie is present. */
 export async function isAdmin(): Promise<boolean> {
+  /* Session expiry is compared against Date.now(); io() defers that read
+     to request time while the PPR shell for /admin/dashboard prerenders. */
+  await io();
   const store = await cookies();
   const raw = store.get(COOKIE)?.value;
   if (!raw) return false;

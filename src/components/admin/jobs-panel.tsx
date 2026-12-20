@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { io } from "next/cache";
 import { db } from "@/lib/db";
 import { jobs } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
@@ -12,6 +13,11 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export async function JobsPanel() {
+  /* `timeAgo()` reads Date.now(); io() keeps that out of the prerendered
+     shell (cookies() resolves during runtime prerender with Partial
+     Prefetching, so Suspense alone isn't enough). */
+  await io();
+
   let rows: Array<{
     id: string;
     title: string;

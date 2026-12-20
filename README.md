@@ -68,6 +68,19 @@ Job lifecycle: `pending` → `open` → `closed`. Public submissions land as
 | `npm run db:push`   | Sync schema to the database      |
 | `npm run db:seed`   | Seed demo jobs                   |
 | `npm run db:studio` | Drizzle Studio                   |
+| `npm run smoke`     | E2E check of all server actions  |
+| `npm run smoke:clean` | Delete the records smoke created |
+
+## Smoke test
+
+With the production server running (`npm run build && npm run start`):
+
+```bash
+npm run smoke         # 10 checks: forms, auth gating, admin moderation
+npm run smoke:clean   # remove the test rows it created
+```
+
+It replays the no-JS form encoding Next.js renders, so it needs no browser.
 
 ## Brand assets
 

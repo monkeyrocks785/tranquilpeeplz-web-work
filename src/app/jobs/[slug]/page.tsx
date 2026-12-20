@@ -205,7 +205,7 @@ function JobBody({ job, related }: { job: Job; related: Awaited<ReturnType<typeo
                 we&apos;ll brief you before any client interview.
               </p>
               <div className="mt-6">
-                <ApplyForm jobTitle={job.title} />
+                <ApplyForm jobId={job.id} jobTitle={job.title} />
               </div>
             </div>
 
