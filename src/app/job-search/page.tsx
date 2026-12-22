@@ -1,15 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import ref from "@/ref/pages/job-search.json";
+import { RefShell } from "@/ref/ref-shell";
+import { refMetadata } from "@/ref/metadata";
 import { PageHero, CtaBand } from "@/components/ui";
 import { getOpenJobs, getIndustries, type JobSummary } from "@/lib/jobs";
 import { formatSalary, formatExperience, formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Job Search",
-  description:
-    "Browse open roles across IT, healthcare, finance, manufacturing and more — verified openings from Tranquil Peeplz.",
-};
+export const metadata: Metadata = refMetadata("/job-search");
 
 interface Search {
   q?: string;
@@ -24,7 +23,7 @@ interface Props {
 
 export default function JobSearchPage({ searchParams }: Props) {
   return (
-    <>
+    <RefShell page={ref}>
       <PageHero
         title="Job Search"
         description="Every role here is reviewed and approved by our team before it goes up. Find the one that fits."
@@ -46,7 +45,7 @@ export default function JobSearchPage({ searchParams }: Props) {
         primary={{ href: "/contact-us", label: "Contact Us" }}
         secondary={{ href: "/for-job-seeker", label: "For Job Seekers" }}
       />
-    </>
+    </RefShell>
   );
 }
 

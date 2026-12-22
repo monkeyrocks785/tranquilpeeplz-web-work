@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RefChrome } from "@/ref/ref-shell";
 import { PageHero } from "@/components/ui";
 import { PostJobForm } from "@/components/post-job-form";
 
@@ -16,7 +17,7 @@ const PERKS = [
 
 export default function PostAJobPage() {
   return (
-    <>
+    <RefChrome>
       <PageHero
         title="Post a Job"
         description="Share your opening with candidates who are actively looking. Our team reviews every submission before it goes live."
@@ -64,6 +65,6 @@ export default function PostAJobPage() {
           </aside>
         </div>
       </section>
-    </>
+    </RefChrome>
   );
 }

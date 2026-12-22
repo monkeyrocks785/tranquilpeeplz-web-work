@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RefChrome } from "@/ref/ref-shell";
 import { CtaBand } from "@/components/ui";
 import { getJobBySlug, getAllJobSlugs, getOpenJobs } from "@/lib/jobs";
 import type { Job } from "@/lib/db/schema";
@@ -35,15 +36,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function JobDetailPage({ params }: Props) {
   return (
-    <Suspense
-      fallback={
-        <div className="container-site py-24 text-center text-sm text-muted">
-          Loading role…
-        </div>
-      }
-    >
-      <JobDetail params={params} />
-    </Suspense>
+    <RefChrome>
+      <Suspense
+        fallback={
+          <div className="container-site py-24 text-center text-sm text-muted">
+            Loading role…
+          </div>
+        }
+      >
+        <JobDetail params={params} />
+      </Suspense>
+    </RefChrome>
   );
 }
 

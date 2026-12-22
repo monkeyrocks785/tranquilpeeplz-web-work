@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ref from "@/ref/pages/blog.json";
+import { RefShell } from "@/ref/ref-shell";
+import { refMetadata } from "@/ref/metadata";
 import { PageHero, SectionHeading, CtaBand } from "@/components/ui";
 import { getPublishedPosts, type PostSummary } from "@/lib/blog";
 import { formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description:
-    "Ideas on hiring, staffing and building teams — from the Tranquil Peeplz journal.",
-};
+export const metadata: Metadata = refMetadata("/blog");
 
 export default async function BlogPage() {
   const posts = await getPublishedPosts(24);
   const [featured, ...rest] = posts;
 
   return (
-    <>
+    <RefShell page={ref}>
       <PageHero
         title="The Journal"
         description="Ideas on hiring, staffing and building teams that last — written by the people who do this work every day."
@@ -84,7 +83,7 @@ export default async function BlogPage() {
         primary={{ href: "/contact-us", label: "Contact Us" }}
         secondary={{ href: "/job-search", label: "Browse Jobs" }}
       />
-    </>
+    </RefShell>
   );
 }
 

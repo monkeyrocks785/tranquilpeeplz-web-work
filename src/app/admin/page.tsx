@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { RefChrome } from "@/ref/ref-shell";
 import { isAdmin } from "@/lib/admin";
 import { AdminLogin } from "@/components/admin-login";
 
@@ -13,15 +14,17 @@ export default function AdminPage() {
   /* The session cookie is read at request time — stream behind Suspense so
      the rest of the route can still prerender. */
   return (
-    <Suspense
-      fallback={
-        <div className="container-site max-w-md py-20 text-center text-sm text-muted">
-          Checking session…
-        </div>
-      }
-    >
-      <AdminGate />
-    </Suspense>
+    <RefChrome>
+      <Suspense
+        fallback={
+          <div className="container-site max-w-md py-20 text-center text-sm text-muted">
+            Checking session…
+          </div>
+        }
+      >
+        <AdminGate />
+      </Suspense>
+    </RefChrome>
   );
 }
 

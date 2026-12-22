@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { RefChrome } from "@/ref/ref-shell";
 import { isAdmin } from "@/lib/admin";
 import { AdminNav, type AdminTab } from "@/components/admin-nav";
 import { JobsPanel } from "@/components/admin/jobs-panel";
@@ -17,15 +18,17 @@ interface Props {
 export default function DashboardPage({ searchParams }: Props) {
   /* Cookie + searchParams reads are request-time; stream behind Suspense. */
   return (
-    <Suspense
-      fallback={
-        <div className="container-site py-20 text-center text-sm text-muted">
-          Loading dashboard…
-        </div>
-      }
-    >
-      <Shell searchParams={searchParams} />
-    </Suspense>
+    <RefChrome>
+      <Suspense
+        fallback={
+          <div className="container-site py-20 text-center text-sm text-muted">
+            Loading dashboard…
+          </div>
+        }
+      >
+        <Shell searchParams={searchParams} />
+      </Suspense>
+    </RefChrome>
   );
 }
 
