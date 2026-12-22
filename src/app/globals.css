@@ -1,8 +1,41 @@
-@import "tailwindcss";
+/* Tailwind v4 without preflight: the reference site ships Astra's own reset
+   (main.min.css), so Tailwind's reset would fight it. Theme + utilities only. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 
 /* ------------------------------------------------------------------
-   Tranquil Peeplz design system
-   Extracted from tranquilpeeplz.com (Astra + Elementor tokens)
+   Chantilly — brand display face, self-hosted from public/fonts.
+   The reference declares `font-family: Chantilly` everywhere but ships no
+   @font-face (visitors there fall back to sans-serif); we load the real
+   brand face as chosen for this rebuild.
+   ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Chantilly";
+  src: url("/fonts/chantilly/chantillyregular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chantilly";
+  src: url("/fonts/chantilly/chantillybold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chantilly";
+  src: url("/fonts/chantilly/chantillyitalic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------
+   Tranquil Peeplz design system — tokens used by the hand-built React
+   pages (forms, admin, job listings). Reference CSS is unlayered and
+   wins any conflict; these fill the gaps for React-only markup.
    ------------------------------------------------------------------ */
 @theme {
   /* Brand */
@@ -25,10 +58,10 @@
   --color-danger: #dc2626;
 
   /* Typography — Roboto body, Roboto Slab headings, Chantilly display */
-  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, sans-serif;
-  --font-slab: var(--font-roboto-slab), "Roboto Slab", Georgia, serif;
-  --font-display: var(--font-chantilly), "Chantilly", Georgia, serif;
+  --font-sans: "Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-slab: "Roboto Slab", Georgia, serif;
+  --font-display: "Chantilly", Georgia, serif;
 
   /* Astra-like breakpoint rhythm (922px = Astra's desktop breakpoint) */
   --breakpoint-sm: 30rem;

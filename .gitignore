@@ -40,6 +40,9 @@ requirements_by_client/
 # Vercel
 .vercel/
 
+# Reference-site capture workspace (~40 MB working material, never committed)
+reference/
+
 # Coverage
 coverage/
 .vercel

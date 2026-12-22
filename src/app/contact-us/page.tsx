@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import ref from "@/ref/pages/contact-us.json";
+import { RefShell } from "@/ref/ref-shell";
+import { refMetadata } from "@/ref/metadata";
 import { PageHero } from "@/components/ui";
 import { ContactForm } from "@/components/contact-form";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description:
-    "Get in touch with Tranquil Peeplz — Bangalore-based recruitment and staffing agency. We'd love to hear from you.",
-};
+export const metadata: Metadata = refMetadata("/contact-us");
 
 const OFFICE = {
   lines: [
@@ -26,7 +25,7 @@ const HOURS = [
 
 export default function ContactUsPage() {
   return (
-    <>
+    <RefShell page={ref}>
       <PageHero
         title="Contact Us"
         description="Whether you're hiring, job-hunting, or just exploring what's possible — we'd love to hear from you."
@@ -96,6 +95,6 @@ export default function ContactUsPage() {
           </div>
         </div>
       </section>
-    </>
+    </RefShell>
   );
 }

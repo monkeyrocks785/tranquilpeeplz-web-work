@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import chrome from "@/ref/pages/blog.json";
+import blogHeads from "@/ref/pages/blog-heads.json";
+import { RefShell, type RefPage } from "@/ref/ref-shell";
 import { CtaBand } from "@/components/ui";
 import { getPostBySlug } from "@/lib/blog";
 import type { BlogPost } from "@/lib/db/schema";
@@ -10,6 +13,12 @@ import { formatDate } from "@/lib/utils";
 interface Props {
   params: Promise<{ slug: string }>;
 }
+
+const heads = blogHeads as Record<string, string>;
+
+/* DB-driven post lookup happens before the shell renders (the per-post
+   stylesheet set is part of the page head) — allowed as a blocking route. */
+export const instant = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -28,22 +37,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function BlogPostPage({ params }: Props) {
+export default async function BlogPostPage({ params }: Props) {
+  const { slug } = await params;
+  // reference chrome (from the blog index capture) + this post's own stylesheet set
+  const page: RefPage = { ...chrome, head: heads[slug] ?? chrome.head };
+
   return (
-    <Suspense
-      fallback={
-        <div className="container-site py-24 text-center text-sm text-muted">
-          Loading article…
-        </div>
-      }
-    >
-      <Article params={params} />
-    </Suspense>
+    <RefShell page={page}>
+      <Suspense
+        fallback={
+          <div className="container-site py-24 text-center text-sm text-muted">
+            Loading article…
+          </div>
+        }
+      >
+        <Article slug={slug} />
+      </Suspense>
+    </RefShell>
   );
 }
 
-async function Article({ params }: Props) {
-  const { slug } = await params;
+async function Article({ slug }: { slug: string }) {
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
