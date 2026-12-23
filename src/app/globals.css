@@ -200,9 +200,12 @@
   }
 
   /* ---------------------------- cards ----------------------------- */
+  /* Reference parity: its .card has no border (white bg, 12px radius,
+     soft shadow come from the captured head CSS, which every route loads).
+     The 1px border we used to add leaked onto captured pages as a 2px
+     height delta — removed. */
   .card {
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
     border-radius: 8px;
   }
 
@@ -269,4 +272,18 @@
     background: var(--color-primary-soft);
     box-shadow: inset 0 0 0 4px var(--color-primary);
   }
+}
+
+/* ------------------ captured benefit circles ----------------------
+   The reference carries these classes on benefit-card circles only so its
+   own compound selector
+   `.resion .w-16.h-16.rounded-full.flex.items-center.justify-center.mb-4{display:none}`
+   can match — it defines no standalone .w-16/.h-16/.mb-4 rules, so the
+   classes are inert there. Neutralize our generated utilities (unlayered,
+   so they win over Tailwind) but leave `display` untouched so the
+   reference's display:none still applies inside .resion. */
+.w-16.h-16.rounded-full.flex.items-center.justify-center.mb-4 {
+  width: auto;
+  height: auto;
+  margin-bottom: 0;
 }
