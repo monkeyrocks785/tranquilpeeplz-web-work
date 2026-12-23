@@ -5,6 +5,7 @@ const TABS = [
   { key: "jobs", label: "Jobs" },
   { key: "applications", label: "Applications" },
   { key: "messages", label: "Messages" },
+  { key: "email", label: "Email log" },
   { key: "blog", label: "Blog" },
 ] as const;
 

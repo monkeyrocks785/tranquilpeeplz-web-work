@@ -8,8 +8,9 @@ import { JobsPanel } from "@/components/admin/jobs-panel";
 import { ApplicationsPanel } from "@/components/admin/applications-panel";
 import { MessagesPanel } from "@/components/admin/messages-panel";
 import { BlogPanel } from "@/components/admin/blog-panel";
+import { EmailPanel } from "@/components/admin/email-panel";
 
-const TABS: AdminTab[] = ["jobs", "applications", "messages", "blog"];
+const TABS: AdminTab[] = ["jobs", "applications", "messages", "email", "blog"];
 
 interface Props {
   searchParams: Promise<{ tab?: string }>;
@@ -62,6 +63,7 @@ async function Shell({ searchParams }: Props) {
           {tab === "jobs" ? <JobsPanel /> : null}
           {tab === "applications" ? <ApplicationsPanel /> : null}
           {tab === "messages" ? <MessagesPanel /> : null}
+          {tab === "email" ? <EmailPanel /> : null}
           {tab === "blog" ? <BlogPanel /> : null}
         </div>
       </section>

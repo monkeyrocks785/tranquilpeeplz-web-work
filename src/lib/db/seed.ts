@@ -1,20 +1,23 @@
 /**
  * Idempotent seed for a clean database: creates the demo companies and open
- * roles the job board needs to look alive on first deploy.
+ * roles the job board needs to look alive on first deploy, plus the 14 blog
+ * posts captured from the reference site (src/lib/db/blog-seed.json — built by
+ * `node reference/build-ref.mjs --posts`).
  *
  *   npm run db:seed
  *
- * Blog posts are intentionally NOT seeded — the team writes those in
- * /admin/dashboard?tab=blog.
+ * Blog posts are inserted only when their slug is missing, so edits made in
+ * /admin/dashboard?tab=blog are never overwritten by a re-seed.
  */
 import { config } from "dotenv";
 config({ path: ".env" });
 
+import { readFileSync } from "node:fs";
 import { count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "./schema";
-import { companies, jobs } from "./schema";
+import { blogPosts, companies, jobs } from "./schema";
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -318,7 +321,65 @@ async function uniqueSlug(base: string): Promise<string> {
   }
 }
 
+interface SeedPost {
+  slug: string;
+  title: string;
+  excerpt: string;
+  body: string;
+  category: string;
+  coverUrl: string;
+  author: string;
+  readMinutes: number;
+  publishedAt: string | null;
+}
+
+/** Insert the captured reference posts whose slug isn't in blog_posts yet. */
+async function seedBlog(): Promise<void> {
+  let seed: SeedPost[];
+  try {
+    seed = JSON.parse(readFileSync(new URL("./blog-seed.json", import.meta.url), "utf8"));
+  } catch {
+    console.log("Blog seed file missing — run `node reference/build-ref.mjs --posts` first.");
+    return;
+  }
+
+  let created = 0;
+  let skipped = 0;
+
+  for (const post of seed) {
+    const clash = await db
+      .select({ slug: blogPosts.slug })
+      .from(blogPosts)
+      .where(eq(blogPosts.slug, post.slug))
+      .limit(1);
+
+    if (clash.length > 0) {
+      skipped += 1;
+      continue;
+    }
+
+    await db.insert(blogPosts).values({
+      slug: post.slug,
+      title: post.title,
+      excerpt: post.excerpt,
+      body: post.body,
+      category: post.category,
+      coverUrl: post.coverUrl || null,
+      author: post.author,
+      readMinutes: post.readMinutes,
+      published: true,
+      publishedAt: post.publishedAt ? new Date(post.publishedAt) : null,
+    });
+    created += 1;
+    console.log(`  + ${post.title.slice(0, 60)}`);
+  }
+
+  console.log(`Blog: ${created} inserted, ${skipped} already present (${seed.length} in seed file).`);
+}
+
 async function main() {
+  await seedBlog();
+
   const [{ n: existing }] = await db
     .select({ n: count() })
     .from(jobs)

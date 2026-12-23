@@ -16,23 +16,33 @@ export interface SendEmailOptions {
  * email should not take down the request that triggered it.
  */
 export async function sendEmail(opts: SendEmailOptions): Promise<boolean> {
-  const { HOST, PORT, SECURE, USER, PASS } = process.env;
+  // Prefer SMTP_URL (single-URL form: smtps://user:pass@host:465),
+  // then SMTP_* vars (the names actually defined in .env / Vercel),
+  // then legacy bare HOST/PORT/... names as a last resort.
+  const smtpUrl = process.env.SMTP_URL;
+  const host = process.env.SMTP_HOST ?? process.env.HOST;
+  const port = process.env.SMTP_PORT ?? process.env.PORT;
+  const secure = process.env.SMTP_SECURE ?? process.env.SECURE;
+  const user = process.env.SMTP_USER ?? process.env.USER;
+  const pass = process.env.SMTP_PASS ?? process.env.PASS;
 
-  if (!HOST || !USER || !PASS) {
-    await log(opts, "skipped", "SMTP not configured");
+  if (!smtpUrl && (!host || !user || !pass)) {
+    await log(opts, "skipped", "SMTP not configured (set SMTP_URL or SMTP_HOST/SMTP_USER/SMTP_PASS)");
     return false;
   }
 
   try {
-    const transporter = nodemailer.createTransport({
-      host: HOST,
-      port: Number(PORT ?? 587),
-      secure: SECURE === "true",
-      auth: { user: USER, pass: PASS },
-    });
+    const transporter = smtpUrl
+      ? nodemailer.createTransport(smtpUrl)
+      : nodemailer.createTransport({
+          host,
+          port: Number(port ?? 587),
+          secure: secure === "true",
+          auth: { user, pass },
+        });
 
     await transporter.sendMail({
-      from: process.env.EMAIL_FROM || USER,
+      from: process.env.EMAIL_FROM || user,
       to: opts.to,
       subject: opts.subject,
       text: opts.text,

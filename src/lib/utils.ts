@@ -48,3 +48,25 @@ export function timeAgo(value: Date | string | null | undefined): string {
   if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
   return formatDate(d);
 }
+
+/**
+ * "December 18, 2026" — the reference's `the_date()` format, used by the
+ * Astra blog cards and single-post meta. Rendered in UTC so the stored ISO
+ * timestamps from the reference always land on the same calendar day.
+ */
+export function formatRefDate(value: Date | string | null | undefined): string {
+  if (!value) return "";
+  const d = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** `category-<slug>` fragment for the Astra article element's class list. */
+export function categoryClass(category: string): string {
+  return "category-" + category.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
