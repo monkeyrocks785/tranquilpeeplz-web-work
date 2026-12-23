@@ -27,6 +27,7 @@ export interface JobFilters {
   industry?: string;
   employmentType?: string;
   location?: string;
+  workMode?: string;
 }
 
 /** Open roles for the board. Cached + tagged for admin approval invalidation. */
@@ -48,7 +49,9 @@ export async function getOpenJobs(
           ilike(jobs.title, like),
           ilike(jobs.companyName, like),
           ilike(jobs.summary, like),
-          ilike(jobs.skills, like),
+          // skills is jsonb — cast before ilike, or the query errors out
+          // (the catch-all below would silently return zero results)
+          sql`cast(${jobs.skills} as text) ilike ${like}`,
         )!,
       );
     }
@@ -57,6 +60,9 @@ export async function getOpenJobs(
     }
     if (filters.employmentType) {
       conditions.push(eq(jobs.employmentType, filters.employmentType as Job["employmentType"]));
+    }
+    if (filters.workMode) {
+      conditions.push(eq(jobs.workMode, filters.workMode as Job["workMode"]));
     }
     if (filters.location) {
       conditions.push(ilike(jobs.location, `%${filters.location}%`));

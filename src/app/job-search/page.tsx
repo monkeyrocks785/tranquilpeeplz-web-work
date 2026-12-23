@@ -4,257 +4,232 @@ import Link from "next/link";
 import ref from "@/ref/pages/job-search.json";
 import { RefShell } from "@/ref/ref-shell";
 import { refMetadata } from "@/ref/metadata";
-import { PageHero, CtaBand } from "@/components/ui";
-import { getOpenJobs, getIndustries, type JobSummary } from "@/lib/jobs";
+import { getOpenJobs, type JobSummary } from "@/lib/jobs";
 import { formatSalary, formatExperience, formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = refMetadata("/job-search");
 
 interface Search {
+  keyword?: string;
+  location?: string;
+  category?: string;
+  job_type?: string;
+  /* legacy filter names (pre-restyle links keep working) */
   q?: string;
   industry?: string;
   type?: string;
-  location?: string;
 }
 
 interface Props {
   searchParams: Promise<Search>;
 }
 
+/** job_type select value → DB filter (ref's taxonomy vs our schema). */
+function mapJobType(v?: string): { employmentType?: string; workMode?: string } {
+  if (!v) return {};
+  const t = v.toLowerCase();
+  if (t === "remote") return { workMode: "remote" };
+  if (t === "full-time" || t === "part-time" || t === "internship" || t === "contract") {
+    return { employmentType: t };
+  }
+  return {};
+}
+
+/** Legacy lowercase filter value → ref select option value. */
+function toSelectValue(v?: string): string {
+  if (!v) return "";
+  const t = v.toLowerCase();
+  if (t === "full-time" || t === "part-time" || t === "remote" || t === "internship" || t === "contract") {
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  return "";
+}
+
 export default function JobSearchPage({ searchParams }: Props) {
   return (
     <RefShell page={ref}>
-      <PageHero
-        title="Job Search"
-        description="Every role here is reviewed and approved by our team before it goes up. Find the one that fits."
-      />
-
       <Suspense
         fallback={
-          <div className="container-site py-16 text-center text-sm text-muted">
-            Loading roles…
+          <div id="content" className="site-content">
+            <div className="ast-container">
+              <div className="job-list">
+                <div className="job-card text-center text-sm text-gray-500">
+                  Loading roles…
+                </div>
+              </div>
+            </div>
           </div>
         }
       >
         <Results searchParams={searchParams} />
       </Suspense>
-
-      <CtaBand
-        title="Not Seeing It? We Probably Know Where It Is"
-        description="Tell us the role you're after and we'll search our live requirements — and our network — on your behalf."
-        primary={{ href: "/contact-us", label: "Contact Us" }}
-        secondary={{ href: "/for-job-seeker", label: "For Job Seekers" }}
-      />
     </RefShell>
   );
 }
 
 async function Results({ searchParams }: Props) {
   const sp = await searchParams;
-  const filters = {
-    q: sp.q?.trim() || undefined,
-    industry: sp.industry?.trim() || undefined,
-    employmentType: sp.type?.trim() || undefined,
-    location: sp.location?.trim() || undefined,
-  };
 
-  const [jobs, industries] = await Promise.all([
-    getOpenJobs(60, filters),
-    getIndustries(),
-  ]);
+  const keyword = sp.keyword?.trim() || sp.q?.trim() || undefined;
+  const location = sp.location?.trim() || undefined;
+  const category = sp.category?.trim() || sp.industry?.trim() || undefined;
+  const jobType =
+    sp.job_type?.trim() ||
+    (sp.type ? toSelectValue(sp.type) : undefined) ||
+    undefined;
 
-  const hasFilters = Boolean(
-    filters.q || filters.industry || filters.employmentType || filters.location,
-  );
+  const typeFilter = mapJobType(jobType);
+
+  const jobs = await getOpenJobs(60, {
+    q: keyword,
+    location,
+    industry: category,
+    ...typeFilter,
+  });
 
   return (
-    <section className="section-pad pt-10">
-      <div className="container-site grid gap-8 lg:grid-cols-[280px_1fr]">
-        {/* Filter rail */}
-        <aside className="lg:sticky lg:top-[90px] lg:self-start">
-          <form className="space-y-5 border border-border bg-surface p-5">
-            <p className="text-sm font-semibold text-heading">Filter jobs</p>
+    <div id="content" className="site-content">
+      <div className="ast-container">
+        <div
+          data-elementor-type="wp-page"
+          data-elementor-id="2248"
+          className="elementor elementor-2248"
+        >
+          <div
+            data-id="9871b12"
+            data-element_type="e-flexbox"
+            data-e-type="e-flexbox"
+            data-interaction-id="9871b12"
+            className="elementor-element elementor-element-9871b12 e-con e-atomic-element e-flexbox-base e-7aa2f53"
+          >
+            <div
+              data-id="1da08a0"
+              data-element_type="widget"
+              data-e-type="widget"
+              data-widget_type="shortcode.default"
+              className="elementor-element elementor-element-1da08a0 elementor-widget elementor-widget-shortcode"
+            >
+              <div className="elementor-shortcode">
+                <div className="job-hero">
+                  <h1>
+                    Find Your <span>Perfect Job</span>
+                  </h1>
+                </div>
 
-            <div>
-              <label htmlFor="q" className="field-label">
-                Keyword
-              </label>
-              <input
-                id="q"
-                name="q"
-                defaultValue={filters.q ?? ""}
-                className="field"
-                placeholder="Title, skill or company"
-              />
-            </div>
+                <form method="GET" action="/job-search" className="job-search-form">
+                  <div className="job-fields">
+                    <input
+                      type="text"
+                      name="keyword"
+                      placeholder="Job title or keyword"
+                      defaultValue={keyword ?? ""}
+                    />
+                    <input
+                      type="text"
+                      name="location"
+                      placeholder="City or state"
+                      defaultValue={location ?? ""}
+                    />
+                    <input
+                      type="text"
+                      name="category"
+                      placeholder="All Categories"
+                      defaultValue={category ?? ""}
+                    />
+                    <select name="job_type" defaultValue={jobType ?? ""}>
+                      <option value="">Full-time</option>
+                      <option>Full-time</option>
+                      <option>Part-time</option>
+                      <option>Remote</option>
+                      <option>Internship</option>
+                      <option>Contract</option>
+                    </select>
+                  </div>
 
-            <div>
-              <label htmlFor="industry" className="field-label">
-                Industry
-              </label>
-              <select
-                id="industry"
-                name="industry"
-                defaultValue={filters.industry ?? ""}
-                className="field"
-              >
-                <option value="">All industries</option>
-                {industries.map((i) => (
-                  <option key={i} value={i}>
-                    {i}
-                  </option>
-                ))}
-              </select>
-            </div>
+                  <div className="job-buttons">
+                    <button className="search-btn" type="submit">
+                      Search Jobs
+                    </button>
+                    <a href="/job-search" className="reset-btn">
+                      Reset
+                    </a>
+                  </div>
+                </form>
 
-            <div>
-              <label htmlFor="type" className="field-label">
-                Employment type
-              </label>
-              <select
-                id="type"
-                name="type"
-                defaultValue={filters.employmentType ?? ""}
-                className="field"
-              >
-                <option value="">Any type</option>
-                <option value="full-time">Full-time</option>
-                <option value="part-time">Part-time</option>
-                <option value="contract">Contract</option>
-                <option value="internship">Internship</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="location" className="field-label">
-                Location
-              </label>
-              <input
-                id="location"
-                name="location"
-                defaultValue={filters.location ?? ""}
-                className="field"
-                placeholder="e.g. Bangalore"
-              />
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                type="submit"
-                className="btn btn-primary flex-1 !py-2.5"
-              >
-                Apply
-              </button>
-              {hasFilters ? (
-                <Link href="/job-search" className="btn btn-outline !py-2.5">
-                  Clear
-                </Link>
-              ) : null}
-            </div>
-          </form>
-        </aside>
-
-        {/* Results */}
-        <div>
-          <p className="mb-5 text-sm text-muted">
-            <strong className="text-heading">{jobs.length}</strong>{" "}
-            {jobs.length === 1 ? "role" : "roles"} found
-            {filters.q ? (
-              <>
-                {" "}
-                for{" "}
-                <strong className="text-heading">
-                  &ldquo;{filters.q}&rdquo;
-                </strong>
-              </>
-            ) : null}
-          </p>
-
-          {jobs.length === 0 ? (
-            <div className="card p-12 text-center">
-              <h2 className="text-2xl">No matching roles right now</h2>
-              <p className="lead mt-3">
-                Try clearing filters — or send us your resume and we&apos;ll
-                reach out when something fits.
-              </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Link href="/job-search" className="btn btn-outline">
-                  Clear filters
-                </Link>
-                <Link href="/contact-us" className="btn btn-primary">
-                  Share your resume
-                </Link>
+                <div className="job-list">
+                  {jobs.length === 0 ? (
+                    <div className="job-card">
+                      <h3 className="text-lg font-semibold text-[#1b254b]">
+                        No matching roles right now
+                      </h3>
+                      <p className="mb-4 text-sm leading-relaxed text-gray-600">
+                        Try clearing the filters — or share your resume and
+                        we&apos;ll reach out when something that fits comes up.
+                      </p>
+                      <Link href="/job-search" className="view-job">
+                        Reset Search
+                      </Link>
+                      <Link
+                        href="/contact-us"
+                        className="apply-job inline-block no-underline"
+                      >
+                        Share your resume
+                      </Link>
+                    </div>
+                  ) : (
+                    jobs.map((job) => <JobCard key={job.id} job={job} />)
+                  )}
+                </div>
               </div>
             </div>
-          ) : (
-            <ul className="space-y-4">
-              {jobs.map((job) => (
-                <JobCard key={job.id} job={job} />
-              ))}
-            </ul>
-          )}
-
-          <p className="mt-8 text-center text-sm text-muted">
-            Don&apos;t see the right role?{" "}
-            <Link href="/post-a-job" className="font-medium text-primary">
-              Post your requirement
-            </Link>{" "}
-            or{" "}
-            <Link href="/contact-us" className="font-medium text-primary">
-              contact our team
-            </Link>
-            .
-          </p>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
 function JobCard({ job }: { job: JobSummary }) {
   return (
-    <li>
-      <Link href={`/jobs/${job.slug}`} className="card card-hover block p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium uppercase tracking-wide text-primary">
-                {job.industry}
-              </span>
-              {job.featured ? (
-                <span className="rounded bg-primary-soft px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
-                  Featured
-                </span>
-              ) : null}
-            </div>
-            <h2 className="mt-1.5 text-xl leading-snug">{job.title}</h2>
-            <p className="mt-1 text-sm font-medium text-body">
-              {job.companyName}
-            </p>
-          </div>
-          <span className="text-xs text-muted">
-            <time dateTime={job.createdAt.toISOString()}>
-              {formatDate(job.createdAt)}
-            </time>
+    <div className="job-card">
+      <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-[#1b254b]">
+        <Link href={`/jobs/${job.slug}`} className="no-underline">
+          {job.title}
+        </Link>
+        {job.featured ? (
+          <span className="rounded bg-[#ff6b35] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+            Featured
           </span>
-        </div>
+        ) : null}
+      </h3>
 
-        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted">
-          {job.summary}
-        </p>
+      <p className="-mt-2 mb-3 text-sm font-medium text-gray-600">
+        {job.companyName} <span className="text-gray-400">·</span>{" "}
+        {job.industry}
+      </p>
 
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
-          <span>{job.location}</span>
-          <span className="capitalize">{job.workMode}</span>
-          <span className="capitalize">{job.employmentType}</span>
-          <span>{formatExperience(job.experienceMin, job.experienceMax)}</span>
-          {job.salaryMin || job.salaryMax ? (
-            <span className="font-medium text-heading">
-              {formatSalary(job.salaryMin, job.salaryMax)}
-            </span>
-          ) : null}
-        </div>
+      <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-gray-600">
+        {job.summary}
+      </p>
+
+      <div className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-500">
+        <span>{job.location}</span>
+        <span className="capitalize">{job.workMode}</span>
+        <span className="capitalize">{job.employmentType}</span>
+        <span>{formatExperience(job.experienceMin, job.experienceMax)}</span>
+        {job.salaryMin || job.salaryMax ? (
+          <span className="font-semibold text-[#1b254b]">
+            {formatSalary(job.salaryMin, job.salaryMax)}
+          </span>
+        ) : null}
+        <time dateTime={job.createdAt.toISOString()}>
+          {formatDate(job.createdAt)}
+        </time>
+      </div>
+
+      <Link href={`/jobs/${job.slug}`} className="view-job">
+        View Job
       </Link>
-    </li>
+    </div>
   );
 }
