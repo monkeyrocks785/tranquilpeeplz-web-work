@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { RefScripts } from "./ref-scripts";
 import chrome from "./chrome.json";
 
@@ -18,7 +21,19 @@ export type RefPage = {
   footer?: string;
   tail: string;
   wrap?: boolean;
+  bodyClasses?: string;
 };
+
+/** Applies captured <body> classes to the document body for CSS var resolution. */
+function BodyClasses({ classes }: { classes?: string }) {
+  useEffect(() => {
+    if (!classes) return;
+    const prev = document.body.className;
+    document.body.className = classes;
+    return () => { document.body.className = prev; };
+  }, [classes]);
+  return null;
+}
 
 function Raw({ html }: { html?: string }) {
   if (!html) return null;
@@ -35,36 +50,37 @@ function Raw({ html }: { html?: string }) {
  * (mobile menu bar, scroll-to-top) and the interaction scripts.
  */
 export function RefShell({ page, children }: { page: RefPage; children?: ReactNode }) {
-  if (page.body !== undefined) {
-    return (
-      <>
-        <Raw html={page.head} />
-        <Raw html={page.body} />
-        <Raw html={page.tail} />
-        <RefScripts />
-      </>
-    );
-  }
-
   return (
     <>
-      <Raw html={page.head} />
-      <Raw html={page.skip} />
-      {page.wrap ? (
-        <div id="page" className="hfeed site">
-          <Raw html={page.header} />
-          {children}
-          <Raw html={page.footer} />
-        </div>
+      <BodyClasses classes={page.bodyClasses} />
+      {page.body !== undefined ? (
+        <>
+          <Raw html={page.head} />
+          <Raw html={page.body} />
+          <Raw html={page.tail} />
+          <RefScripts />
+        </>
       ) : (
         <>
-          <Raw html={page.header} />
-          {children}
-          <Raw html={page.footer} />
+          <Raw html={page.head} />
+          <Raw html={page.skip} />
+          {page.wrap ? (
+            <div id="page" className="hfeed site">
+              <Raw html={page.header} />
+              {children}
+              <Raw html={page.footer} />
+            </div>
+          ) : (
+            <>
+              <Raw html={page.header} />
+              {children}
+              <Raw html={page.footer} />
+            </>
+          )}
+          <Raw html={page.tail} />
+          <RefScripts />
         </>
       )}
-      <Raw html={page.tail} />
-      <RefScripts />
     </>
   );
 }
