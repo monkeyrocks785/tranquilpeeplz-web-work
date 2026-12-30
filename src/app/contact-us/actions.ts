@@ -15,7 +15,9 @@ const schema = z.object({
   email: z.string().trim().email("Please enter a valid email address.").max(255),
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   subject: z.string().trim().max(255).optional().or(z.literal("")),
-  message: z.string().trim().min(10, "Please write at least 10 characters.").max(5000),
+  // The reference form labels the message "(optional)" — no minimum, and the
+  // caller coalesces a missing value to "".
+  message: z.string().trim().max(5000),
 });
 
 export async function submitContactForm(
@@ -27,7 +29,7 @@ export async function submitContactForm(
     email: formData.get("email"),
     phone: formData.get("phone") ?? "",
     subject: formData.get("subject") ?? "",
-    message: formData.get("message"),
+    message: formData.get("message") ?? "",
   });
 
   if (!parsed.success) {
@@ -56,7 +58,7 @@ export async function submitContactForm(
     await sendEmail({
       to: owner,
       subject: `Contact form: ${subject || "New enquiry from " + name}`,
-      text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "—"}\n\n${message}`,
+      text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "—"}\n\n${message || "—"}`,
       kind: "contact",
     });
   }
