@@ -17,61 +17,67 @@ const INDUSTRIES = [
   "Other",
 ];
 
+const EMPLOYMENT_TYPES = [
+  { value: "full-time", label: "Full-time" },
+  { value: "part-time", label: "Part-time" },
+  { value: "contract", label: "Contract" },
+  { value: "internship", label: "Internship" },
+];
+
+const WORK_MODES = [
+  { value: "onsite", label: "On-site" },
+  { value: "hybrid", label: "Hybrid" },
+  { value: "remote", label: "Remote" },
+];
+
 export function PostJobForm() {
   const [state, formAction, pending] = useActionState(
     submitJob,
     initialState,
   );
 
-  if (state.status === "success") {
+  const isSuccess = state.status === "success";
+  const formKey = isSuccess ? "sent" : "editing";
+
+  if (isSuccess) {
     return (
-      <div className="rounded-lg border border-success/30 bg-success/5 p-6 text-center">
-        <h3 className="text-lg text-success">Submission received</h3>
-        <p className="mt-2 text-sm text-muted">
-          Thanks — our team will review your posting and publish it to the job
-          board, usually within one business day. We&apos;ll email you when
-          it&apos;s live.
-        </p>
+      <div className="wpcf7-response-output wpcf7-form sent" role="status">
+        Submission received &mdash; our team will review your posting and publish it
+        to the job board, usually within one business day. We&apos;ll email you when
+        it&apos;s live.
       </div>
     );
   }
 
   return (
-    <form action={formAction} className="grid gap-5 sm:grid-cols-2">
-      {/* Role */}
-      <div className="sm:col-span-2">
-        <label htmlFor="job-title" className="field-label">
-          Job title *
-        </label>
+    <form action={formAction} noValidate key={formKey}>
+      {state.status === "error" && (
+        <div
+          className="wpcf7-response-output wpcf7-form failed"
+          role="alert"
+        >
+          {state.error}
+        </div>
+      )}
+
+      <div className="job-fields">
         <input
-          id="job-title"
+          type="text"
           name="title"
+          placeholder="Job title *"
           required
-          className="field"
-          placeholder="e.g. Senior Frontend Engineer"
+          autoComplete="off"
         />
-      </div>
-
-      <div>
-        <label htmlFor="job-company" className="field-label">
-          Company name *
-        </label>
         <input
-          id="job-company"
+          type="text"
           name="companyName"
+          placeholder="Company name *"
           required
-          className="field"
-          placeholder="Your organisation"
+          autoComplete="organization"
         />
-      </div>
-
-      <div>
-        <label htmlFor="job-industry" className="field-label">
-          Industry *
-        </label>
-        <select id="job-industry" name="industry" required className="field" defaultValue="">
+        <select name="industry" required>
           <option value="" disabled>
-            Select industry
+            Industry *
           </option>
           {INDUSTRIES.map((i) => (
             <option key={i} value={i}>
@@ -79,253 +85,135 @@ export function PostJobForm() {
             </option>
           ))}
         </select>
-      </div>
-
-      <div>
-        <label htmlFor="job-location" className="field-label">
-          Location *
-        </label>
         <input
-          id="job-location"
+          type="text"
           name="location"
+          placeholder="Location *"
           required
-          className="field"
-          placeholder="e.g. Bangalore"
+          autoComplete="address-level2"
         />
-      </div>
-
-      <div>
-        <label htmlFor="job-mode" className="field-label">
-          Work mode
-        </label>
-        <select id="job-mode" name="workMode" className="field" defaultValue="onsite">
-          <option value="onsite">On-site</option>
-          <option value="hybrid">Hybrid</option>
-          <option value="remote">Remote</option>
+        <select name="workMode">
+          <option value="onsite">Work mode</option>
+          {WORK_MODES.map((m) => (
+            <option key={m.value} value={m.value}>
+              {m.label}
+            </option>
+          ))}
         </select>
-      </div>
-
-      <div>
-        <label htmlFor="job-type" className="field-label">
-          Employment type
-        </label>
-        <select id="job-type" name="employmentType" className="field" defaultValue="full-time">
-          <option value="full-time">Full-time</option>
-          <option value="part-time">Part-time</option>
-          <option value="contract">Contract</option>
-          <option value="internship">Internship</option>
+        <select name="employmentType">
+          <option value="full-time">Employment type</option>
+          {EMPLOYMENT_TYPES.map((t) => (
+            <option key={t.value} value={t.value}>
+              {t.label}
+            </option>
+          ))}
         </select>
-      </div>
-
-      <div>
-        <label htmlFor="job-openings" className="field-label">
-          Openings
-        </label>
         <input
-          id="job-openings"
-          name="openings"
           type="number"
+          name="openings"
+          placeholder="Openings"
           min={1}
           defaultValue={1}
-          className="field"
         />
-      </div>
-
-      {/* Experience */}
-      <div>
-        <label htmlFor="job-exp-min" className="field-label">
-          Experience (min years)
-        </label>
         <input
-          id="job-exp-min"
+          type="number"
           name="experienceMin"
-          type="number"
+          placeholder="Experience min (years)"
           min={0}
           defaultValue={0}
-          className="field"
         />
-      </div>
-      <div>
-        <label htmlFor="job-exp-max" className="field-label">
-          Experience (max years)
-        </label>
         <input
-          id="job-exp-max"
+          type="number"
           name="experienceMax"
-          type="number"
+          placeholder="Experience max (years)"
           min={0}
           defaultValue={0}
-          className="field"
         />
-      </div>
-
-      {/* Salary (lakhs p.a.) */}
-      <div>
-        <label htmlFor="job-salary-min" className="field-label">
-          Salary min (₹ lakhs p.a.)
-        </label>
         <input
-          id="job-salary-min"
+          type="number"
           name="salaryMin"
-          type="number"
+          placeholder="Salary min (₹ lakhs p.a.)"
           min={0}
-          className="field"
-          placeholder="e.g. 8"
         />
-      </div>
-      <div>
-        <label htmlFor="job-salary-max" className="field-label">
-          Salary max (₹ lakhs p.a.)
-        </label>
         <input
-          id="job-salary-max"
-          name="salaryMax"
           type="number"
+          name="salaryMax"
+          placeholder="Salary max (₹ lakhs p.a.)"
           min={0}
-          className="field"
-          placeholder="e.g. 14"
         />
       </div>
 
-      {/* Summary + description */}
-      <div className="sm:col-span-2">
-        <label htmlFor="job-summary" className="field-label">
-          Short summary *{" "}
-          <span className="font-normal text-muted">(shown in search results)</span>
-        </label>
+      <div className="job-fields-full">
         <textarea
-          id="job-summary"
           name="summary"
+          placeholder="Short summary * (shown in search results)"
           required
           rows={3}
-          className="field resize-y"
-          placeholder="One or two sentences about the role and the team."
         />
-      </div>
-
-      <div className="sm:col-span-2">
-        <label htmlFor="job-description" className="field-label">
-          Full description
-        </label>
         <textarea
-          id="job-description"
           name="description"
+          placeholder="Full description — about the role, the team, what a great first 90 days looks like…"
           rows={6}
-          className="field resize-y"
-          placeholder="About the role, the team, what a great first 90 days looks like…"
         />
-      </div>
-
-      <div className="sm:col-span-2">
-        <label htmlFor="job-responsibilities" className="field-label">
-          Responsibilities{" "}
-          <span className="font-normal text-muted">(one per line)</span>
-        </label>
         <textarea
-          id="job-responsibilities"
           name="responsibilities"
+          placeholder="Responsibilities (one per line)"
           rows={4}
-          className="field resize-y"
-          placeholder={"Own the roadmap for…\nPartner with design on…"}
         />
-      </div>
-
-      <div className="sm:col-span-2">
-        <label htmlFor="job-requirements" className="field-label">
-          Requirements{" "}
-          <span className="font-normal text-muted">(one per line)</span>
-        </label>
         <textarea
-          id="job-requirements"
           name="requirements"
+          placeholder="Requirements (one per line)"
           rows={4}
-          className="field resize-y"
-          placeholder={"5+ years building web applications…\nStrong TypeScript…"}
         />
-      </div>
-
-      <div className="sm:col-span-2">
-        <label htmlFor="job-skills" className="field-label">
-          Skills{" "}
-          <span className="font-normal text-muted">(comma separated)</span>
-        </label>
         <input
-          id="job-skills"
+          type="text"
           name="skills"
-          className="field"
-          placeholder="React, TypeScript, Next.js"
+          placeholder="Skills (comma separated)"
         />
       </div>
 
-      {/* Contact */}
-      <div className="sm:col-span-2 border-t border-border pt-5">
-        <p className="text-sm font-semibold text-heading">Contact details</p>
-      </div>
+      <fieldset className="contact-fields">
+        <legend>Contact details</legend>
+        <div className="job-fields contact-fields-grid">
+          <input
+            type="text"
+            name="contactName"
+            placeholder="Your name *"
+            required
+            autoComplete="name"
+          />
+          <input
+            type="email"
+            name="contactEmail"
+            placeholder="Email *"
+            required
+            autoComplete="email"
+          />
+          <input
+            type="tel"
+            name="contactPhone"
+            placeholder="Phone"
+            autoComplete="tel"
+          />
+        </div>
+      </fieldset>
 
-      <div>
-        <label htmlFor="job-contact-name" className="field-label">
-          Your name *
-        </label>
-        <input
-          id="job-contact-name"
-          name="contactName"
-          required
-          autoComplete="name"
-          className="field"
-          placeholder="Point of contact"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="job-contact-email" className="field-label">
-          Email *
-        </label>
-        <input
-          id="job-contact-email"
-          name="contactEmail"
-          type="email"
-          required
-          autoComplete="email"
-          className="field"
-          placeholder="you@company.com"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="job-contact-phone" className="field-label">
-          Phone
-        </label>
-        <input
-          id="job-contact-phone"
-          name="contactPhone"
-          type="tel"
-          autoComplete="tel"
-          className="field"
-          placeholder="+91 ..."
-        />
-      </div>
-
-      {state.status === "error" ? (
-        <p
-          role="alert"
-          className="sm:col-span-2 rounded border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
-        >
-          {state.error}
-        </p>
-      ) : null}
-
-      <div className="sm:col-span-2">
-        <button type="submit" className="btn btn-primary" disabled={pending}>
+      <div className="job-buttons">
+        <button type="submit" className="search-btn" disabled={pending}>
           {pending ? "Submitting…" : "Submit for Review"}
         </button>
-        <p className="mt-3 text-xs text-muted">
-          By submitting you confirm the details are accurate and agree to our{" "}
-          <a href="/privacy-policy" className="text-primary underline">
-            privacy policy
-          </a>
-          .
-        </p>
+        <a href="/post-a-job" className="reset-btn">
+          Reset
+        </a>
       </div>
+
+      <p className="form-footer">
+        By submitting you confirm the details are accurate and agree to our{" "}
+        <a href="/privacy-policy" className="text-[#ff6b35] no-underline">
+          privacy policy
+        </a>
+        .
+      </p>
     </form>
   );
 }

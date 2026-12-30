@@ -7,15 +7,12 @@ import { approveJob, rejectJob, closeJob } from "@/app/admin/actions";
 import { timeAgo } from "@/lib/utils";
 
 const STATUS_STYLE: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-800",
-  open: "bg-success/10 text-success",
-  closed: "bg-surface-soft text-muted",
+  pending: "bg-[#fff3cd] text-[#856404]",
+  open: "bg-[#d4edda] text-[#155724]",
+  closed: "bg-[#f8f9fa] text-[#6c757d]",
 };
 
 export async function JobsPanel() {
-  /* `timeAgo()` reads Date.now(); io() keeps that out of the prerendered
-     shell (cookies() resolves during runtime prerender with Partial
-     Prefetching, so Suspense alone isn't enough). */
   await io();
 
   let rows: Array<{
@@ -52,114 +49,111 @@ export async function JobsPanel() {
   const open = rows.filter((r) => r.status === "open").length;
 
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl">Jobs</h1>
-          <p className="mt-1 text-sm text-muted">
-            {rows.length} total · {open} live · {pending} awaiting review
-          </p>
-        </div>
-        <Link href="/post-a-job" className="btn btn-outline !py-2.5">
+    <div className="admin-panel">
+      <div className="job-hero" style={{ padding: "20px 20px 30px" }}>
+        <h1 style={{ fontSize: "48px", fontWeight: 600, color: "#1b254b", margin: 0 }}>
+          Jobs
+        </h1>
+        <p className="mt-2 text-sm text-gray-600">
+          {rows.length} total · {open} live · {pending} awaiting review
+        </p>
+      </div>
+
+      <div className="job-search-form" style={{ margin: "0 0 30px" }}>
+        <Link href="/post-a-job" className="reset-btn" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: "56px", padding: "0 20px" }}>
           Open public form
         </Link>
       </div>
 
       {rows.length === 0 ? (
-        <div className="card mt-6 p-10 text-center text-sm text-muted">
-          No jobs yet. Submissions from{" "}
-          <Link href="/post-a-job" className="text-primary">
-            /post-a-job
-          </Link>{" "}
-          appear here for review.
+        <div className="job-card" style={{ textAlign: "center", padding: "40px 25px" }}>
+          <h3 className="text-lg font-semibold text-[#1b254b] mb-2">No jobs yet</h3>
+          <p className="text-sm leading-relaxed text-gray-600">
+            Submissions from{" "}
+            <Link href="/post-a-job" className="text-[#ff6b35] no-underline">
+              /post-a-job
+            </Link>{" "}
+            appear here for review.
+          </p>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-lg border border-border">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-surface-soft text-xs uppercase tracking-wide text-muted">
-              <tr>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Company</th>
-                <th className="px-4 py-3">Location</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Posted</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {rows.map((r) => (
-                <tr key={r.id} className="align-top">
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/jobs/${r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                      className="font-medium text-heading hover:text-primary"
-                    >
+        <div className="job-list" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "20px" }}>
+          {rows.map((r) => (
+            <div key={r.id} className="job-card" style={{ padding: "25px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flexStart", gap: "16px" }}>
+                <div style={{ flex: 1, minWidth: "280px" }}>
+                  <h3 className="text-lg font-semibold text-[#1b254b]" style={{ margin: "0 0 8px" }}>
+                    <Link href={`/jobs/${r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="no-underline text-[#1b254b] hover:text-[#ff6b35]">
                       {r.title}
                     </Link>
-                    {r.contactEmail ? (
-                      <p className="mt-0.5 text-xs text-muted">
-                        {r.contactName} · {r.contactEmail}
-                      </p>
+                  </h3>
+                  <p className="text-sm text-gray-600" style={{ margin: "0 0 4px" }}>{r.companyName}</p>
+                  <p className="text-sm text-gray-600" style={{ margin: 0 }}>{r.location} · {timeAgo(r.createdAt)}</p>
+                  {r.contactEmail ? (
+                    <p className="mt-2 text-xs text-gray-500" style={{ margin: 0 }}>
+                      {r.contactName} · {r.contactEmail}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px" }}>
+                  <span
+                    className="rounded px-2 py-0.5 text-xs font-semibold capitalize"
+                    style={{
+                      background: STATUS_STYLE[r.status]?.split(" ")[0] || "transparent",
+                      color: STATUS_STYLE[r.status]?.split(" ")[1] || "#6c757d",
+                    }}
+                  >
+                    {r.status}
+                  </span>
+
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    {r.status !== "open" ? (
+                      <form action={approveJob} style={{ display: "inline" }}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <button
+                          type="submit"
+                          className="search-btn"
+                          style={{ padding: "10px 16px", fontSize: "14px", height: "auto" }}
+                        >
+                          Approve
+                        </button>
+                      </form>
+                    ) : (
+                      <form action={closeJob} style={{ display: "inline" }}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <button
+                          type="submit"
+                          className="reset-btn"
+                          style={{ padding: "10px 16px", fontSize: "14px", height: "auto" }}
+                        >
+                          Take down
+                        </button>
+                      </form>
+                    )}
+                    {r.status === "pending" ? (
+                      <form action={rejectJob} style={{ display: "inline" }}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <button
+                          type="submit"
+                          className="reset-btn"
+                          style={{ padding: "10px 16px", fontSize: "14px", height: "auto", borderColor: "#dc2626", color: "#dc2626" }}
+                        >
+                          Reject
+                        </button>
+                      </form>
                     ) : null}
-                  </td>
-                  <td className="px-4 py-3 text-body">{r.companyName}</td>
-                  <td className="px-4 py-3 text-body">{r.location}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded px-2 py-0.5 text-xs font-semibold capitalize ${STATUS_STYLE[r.status] ?? ""}`}
-                    >
-                      {r.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted">
-                    {timeAgo(r.createdAt)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex justify-end gap-2">
-                      {r.status !== "open" ? (
-                        <form action={approveJob}>
-                          <input type="hidden" name="id" value={r.id} />
-                          <button
-                            type="submit"
-                            className="rounded bg-primary px-2.5 py-1 text-xs font-medium text-white hover:bg-primary-dark"
-                          >
-                            Approve
-                          </button>
-                        </form>
-                      ) : (
-                        <form action={closeJob}>
-                          <input type="hidden" name="id" value={r.id} />
-                          <button
-                            type="submit"
-                            className="rounded border border-border px-2.5 py-1 text-xs font-medium text-body hover:border-heading"
-                          >
-                            Take down
-                          </button>
-                        </form>
-                      )}
-                      {r.status === "pending" ? (
-                        <form action={rejectJob}>
-                          <input type="hidden" name="id" value={r.id} />
-                          <button
-                            type="submit"
-                            className="rounded border border-danger/40 px-2.5 py-1 text-xs font-medium text-danger hover:bg-danger hover:text-white"
-                          >
-                            Reject
-                          </button>
-                        </form>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
-      <p className="mt-4 text-xs text-muted">
+      <p className="mt-6 text-xs text-gray-600" style={{ textAlign: "center" }}>
         Approved roles go live on{" "}
-        <Link href="/job-search" className="text-primary">
+        <Link href="/job-search" className="text-[#ff6b35] no-underline">
           /job-search
         </Link>{" "}
         immediately.

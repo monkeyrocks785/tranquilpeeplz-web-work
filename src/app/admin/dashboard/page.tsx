@@ -17,13 +17,18 @@ interface Props {
 }
 
 export default function DashboardPage({ searchParams }: Props) {
-  /* Cookie + searchParams reads are request-time; stream behind Suspense. */
   return (
     <RefChrome>
       <Suspense
         fallback={
-          <div className="container-site py-20 text-center text-sm text-muted">
-            Loading dashboard…
+          <div id="content" className="site-content">
+            <div className="ast-container">
+              <div className="job-list">
+                <div className="job-card text-center text-sm text-gray-500">
+                  Loading dashboard…
+                </div>
+              </div>
+            </div>
           </div>
         }
       >
@@ -55,26 +60,61 @@ async function Shell({ searchParams }: Props) {
   }
 
   return (
-    <>
-      <AdminNav active={tab} unread={unread} />
+    <div id="content" className="site-content">
+      <div className="ast-container">
+        <div
+          data-elementor-type="wp-page"
+          data-elementor-id="0"
+          className="elementor elementor-0"
+        >
+          <div
+            data-id="admin-dashboard-root"
+            data-element_type="container"
+            data-e-type="container"
+            className="elementor-element elementor-element-admin-dashboard-root e-con-full e-flex e-con e-parent"
+          >
+            <AdminNav active={tab} unread={unread} />
 
-      <section className="py-10">
-        <div className="container-site">
-          {tab === "jobs" ? <JobsPanel /> : null}
-          {tab === "applications" ? <ApplicationsPanel /> : null}
-          {tab === "messages" ? <MessagesPanel /> : null}
-          {tab === "email" ? <EmailPanel /> : null}
-          {tab === "blog" ? <BlogPanel /> : null}
+            <div
+              data-id="admin-content"
+              data-element_type="container"
+              data-e-type="container"
+              className="elementor-element elementor-element-admin-content e-grid e-con-boxed e-con e-parent"
+            >
+              <div className="e-con-inner" style={{ padding: "40px 0" }}>
+                {tab === "jobs" ? <JobsPanel /> : null}
+                {tab === "applications" ? <ApplicationsPanel /> : null}
+                {tab === "messages" ? <MessagesPanel /> : null}
+                {tab === "email" ? <EmailPanel /> : null}
+                {tab === "blog" ? <BlogPanel /> : null}
+              </div>
+            </div>
+
+            <div
+              data-id="admin-footer"
+              data-element_type="container"
+              data-e-type="container"
+              className="elementor-element elementor-element-admin-footer e-con-full e-flex e-con e-parent"
+            >
+              <div
+                data-id="admin-footer-text"
+                data-element_type="widget"
+                data-e-type="widget"
+                data-widget_type="text-editor.default"
+                className="elementor-element elementor-element-admin-footer-text elementor-widget elementor-widget-text-editor"
+              >
+                <p style={{ fontSize: "14px", color: "#64748b", textAlign: "center" }}>
+                  Need a hand?{" "}
+                  <Link href="/contact-us" style={{ color: "#ff6b35", fontWeight: 500, textDecoration: "none" }}>
+                    Contact support
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-      </section>
-
-      <div className="container-site pb-10 text-sm text-muted">
-        Need a hand?{" "}
-        <Link href="/contact-us" className="text-primary">
-          Contact support
-        </Link>
-        .
       </div>
-    </>
+    </div>
   );
 }

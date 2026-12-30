@@ -4,15 +4,21 @@ import { emailLogs } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
 import { timeAgo } from "@/lib/utils";
 
-const STATUS_STYLES: Record<string, string> = {
-  sent: "bg-emerald-100 text-emerald-700",
-  failed: "bg-danger/10 text-danger",
-  skipped: "bg-amber-100 text-amber-700",
-  queued: "bg-surface-soft text-muted",
+const STATUS_BG: Record<string, string> = {
+  sent: "#d4edda",
+  failed: "#f8d7da",
+  skipped: "#fff3cd",
+  queued: "#f8f9fa",
+};
+
+const STATUS_TEXT: Record<string, string> = {
+  sent: "#155724",
+  failed: "#721c24",
+  skipped: "#856404",
+  queued: "#6c757d",
 };
 
 export async function EmailPanel() {
-  /* Keeps the `timeAgo()` read out of the prerender — see jobs-panel. */
   await io();
 
   let rows: Array<{
@@ -41,63 +47,71 @@ export async function EmailPanel() {
   const skipped = rows.filter((r) => r.status === "skipped").length;
 
   return (
-    <div>
-      <h1 className="text-2xl">Email log</h1>
-      <p className="mt-1 text-sm text-muted">
-        {rows.length} attempts · {sent} sent · {failed} failed · {skipped} skipped
-        (unconfigured)
-      </p>
+    <div className="admin-panel">
+      <div className="job-hero" style={{ padding: "20px 20px 30px" }}>
+        <h1 style={{ fontSize: "48px", fontWeight: 600, color: "#1b254b", margin: 0 }}>
+          Email log
+        </h1>
+        <p className="mt-2 text-sm text-gray-600">
+          {rows.length} attempts · {sent} sent · {failed} failed · {skipped} skipped (unconfigured)
+        </p>
+      </div>
 
       {rows.length === 0 ? (
-        <div className="card mt-6 p-10 text-center text-sm text-muted">
-          No email attempts yet. Contact-form, job-application, and post-a-job
-          notifications appear here once submitted.
+        <div className="job-card" style={{ textAlign: "center", padding: "40px 25px" }}>
+          <h3 className="text-lg font-semibold text-[#1b254b] mb-2">No email attempts yet</h3>
+          <p className="text-sm leading-relaxed text-gray-600">
+            Contact-form, job-application, and post-a-job notifications appear here once submitted.
+          </p>
         </div>
       ) : (
-        <ul className="mt-6 space-y-4">
+        <div className="job-list" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "20px" }}>
           {rows.map((r) => (
-            <li key={r.id} className="card p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg">{r.subject}</h2>
+            <div key={r.id} className="job-card" style={{ padding: "25px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flexStart", gap: "16px" }}>
+                <div style={{ flex: 1, minWidth: "280px" }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+                    <h3 className="text-lg font-semibold text-[#1b254b]" style={{ margin: 0 }}>
+                      {r.subject}
+                    </h3>
                     <span
-                      className={`rounded px-2 py-0.5 text-[11px] font-semibold uppercase ${
-                        STATUS_STYLES[r.status] ?? STATUS_STYLES.queued
-                      }`}
+                      className="rounded px-2 py-0.5 text-[11px] font-semibold uppercase"
+                      style={{
+                        background: STATUS_BG[r.status] || "#f8f9fa",
+                        color: STATUS_TEXT[r.status] || "#6c757d",
+                      }}
                     >
                       {r.status}
                     </span>
-                    <span className="rounded bg-surface-soft px-2 py-0.5 text-[11px] font-medium text-muted">
+                    <span className="rounded px-2 py-0.5 text-[11px] font-medium text-gray-600" style={{ background: "#f8f9fa" }}>
                       {r.kind}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-muted">
-                    To <a href={`mailto:${r.to}`} className="text-primary">{r.to}</a>{" "}
-                    · {timeAgo(r.createdAt)}
+                  <p className="text-sm text-gray-600" style={{ margin: 0 }}>
+                    To <a href={`mailto:${r.to}`} className="text-[#ff6b35] no-underline">{r.to}</a> · {timeAgo(r.createdAt)}
                   </p>
                 </div>
               </div>
 
               {r.error ? (
-                <p className="mt-3 rounded border border-danger/30 bg-danger/5 px-3 py-2 font-mono text-xs text-danger">
+                <p className="mt-3 font-mono text-xs text-[#721c24]" style={{ padding: "12px 16px", background: "#f8d7da", border: "1px solid #f5c6cb", borderRadius: "4px", margin: 0 }}>
                   {r.error}
                 </p>
               ) : null}
 
               {r.body ? (
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-xs font-medium text-muted hover:text-body">
+                  <summary className="cursor-pointer text-xs font-medium text-gray-600 hover:text-[#1b254b]">
                     Message body
                   </summary>
-                  <p className="mt-2 whitespace-pre-line border-t border-border pt-3 text-sm leading-relaxed text-body">
+                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-600" style={{ paddingTop: "12px", borderTop: "1px solid #ddd", margin: 0 }}>
                     {r.body}
                   </p>
                 </details>
               ) : null}
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

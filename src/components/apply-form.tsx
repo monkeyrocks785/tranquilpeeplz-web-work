@@ -17,107 +17,85 @@ export function ApplyForm({
     initialState,
   );
 
-  if (state.status === "success") {
+  const isSuccess = state.status === "success";
+  const formClass = isSuccess
+    ? "wpcf7-form sent"
+    : state.status === "error"
+      ? "wpcf7-form failed"
+      : pending
+        ? "wpcf7-form submitting"
+        : "wpcf7-form init";
+  const formKey = isSuccess ? "sent" : "editing";
+
+  if (isSuccess) {
     return (
-      <div className="rounded-lg border border-success/30 bg-success/5 p-5 text-center">
-        <h3 className="text-base text-success">Application received</h3>
-        <p className="mt-2 text-sm text-muted">
-          Thanks — your application for <strong>{jobTitle}</strong> is with our
-          team. We&apos;ll be in touch if there&apos;s a fit.
-        </p>
+      <div className="wpcf7-response-output wpcf7-form sent" role="status">
+        Application received &mdash; your application for <strong>{jobTitle}</strong>
+        is with our team. We&apos;ll be in touch if there&apos;s a fit.
       </div>
     );
   }
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form
+      action={formAction}
+      className={formClass}
+      noValidate
+      key={formKey}
+    >
       <input type="hidden" name="jobId" value={jobId} />
 
-      <div>
-        <label htmlFor="app-name" className="field-label">
-          Full name *
-        </label>
+      <div className="job-fields">
         <input
-          id="app-name"
+          type="text"
           name="name"
+          placeholder="Full name *"
           required
           autoComplete="name"
-          className="field"
-          placeholder="Your name"
         />
-      </div>
-
-      <div>
-        <label htmlFor="app-email" className="field-label">
-          Email *
-        </label>
         <input
-          id="app-email"
-          name="email"
           type="email"
+          name="email"
+          placeholder="Email *"
           required
           autoComplete="email"
-          className="field"
-          placeholder="you@example.com"
         />
-      </div>
-
-      <div>
-        <label htmlFor="app-phone" className="field-label">
-          Phone *
-        </label>
         <input
-          id="app-phone"
-          name="phone"
           type="tel"
+          name="phone"
+          placeholder="Phone *"
           required
           autoComplete="tel"
-          className="field"
-          placeholder="+91 ..."
         />
-      </div>
-
-      <div>
-        <label htmlFor="app-resume" className="field-label">
-          Resume link
-        </label>
         <input
-          id="app-resume"
-          name="resumeUrl"
           type="url"
-          className="field"
-          placeholder="https://drive.google.com/..."
+          name="resumeUrl"
+          placeholder="Resume link (Google Drive, Dropbox, portfolio)"
         />
-        <p className="mt-1.5 text-xs text-muted">
-          Link to Google Drive, Dropbox or your portfolio.
-        </p>
       </div>
 
-      <div>
-        <label htmlFor="app-note" className="field-label">
-          Note
-        </label>
+      <div className="job-fields-full">
         <textarea
-          id="app-note"
           name="note"
+          placeholder="Note — anything you'd like us to know?"
           rows={3}
-          className="field resize-y"
-          placeholder="Anything you'd like us to know?"
         />
       </div>
 
-      {state.status === "error" ? (
-        <p
+      {state.status === "error" && (
+        <div
+          className="wpcf7-response-output wpcf7-form failed"
           role="alert"
-          className="rounded border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
         >
           {state.error}
-        </p>
-      ) : null}
+        </div>
+      )}
 
-      <button type="submit" className="btn btn-primary" disabled={pending}>
-        {pending ? "Submitting…" : "Apply Now"}
-      </button>
+      <div className="job-buttons">
+        <button type="submit" className="search-btn" disabled={pending}>
+          {pending ? "Submitting…" : "Apply Now"}
+        </button>
+      </div>
     </form>
   );
 }

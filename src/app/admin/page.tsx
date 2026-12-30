@@ -11,14 +11,18 @@ export const metadata: Metadata = {
 };
 
 export default function AdminPage() {
-  /* The session cookie is read at request time — stream behind Suspense so
-     the rest of the route can still prerender. */
   return (
     <RefChrome>
       <Suspense
         fallback={
-          <div className="container-site max-w-md py-20 text-center text-sm text-muted">
-            Checking session…
+          <div id="content" className="site-content">
+            <div className="ast-container">
+              <div className="job-list">
+                <div className="job-card text-center text-sm text-gray-500">
+                  Checking session…
+                </div>
+              </div>
+            </div>
           </div>
         }
       >
@@ -32,19 +36,51 @@ async function AdminGate() {
   if (await isAdmin()) redirect("/admin/dashboard");
 
   return (
-    <section className="section-pad">
-      <div className="container-site max-w-md">
-        <div className="card p-8">
-          <span className="eyebrow mb-2">Tranquil Peeplz</span>
-          <h1 className="text-2xl">Admin Sign In</h1>
-          <p className="mt-2 text-sm text-muted">
-            Enter the admin passcode to manage jobs, posts and messages.
-          </p>
-          <div className="mt-6">
-            <AdminLogin />
+    <div id="content" className="site-content">
+      <div className="ast-container">
+        <div
+          data-elementor-type="wp-page"
+          data-elementor-id="0"
+          className="elementor elementor-0"
+        >
+          <div
+            data-id="admin-root"
+            data-element_type="container"
+            data-e-type="container"
+            className="elementor-element elementor-element-admin-root e-con-full e-flex e-con e-parent"
+          >
+            <div
+              data-id="admin-hero"
+              data-element_type="container"
+              data-e-type="container"
+              className="elementor-element elementor-element-admin-hero e-con-full e-flex e-con e-child"
+            >
+              <div
+                data-id="admin-hero-widget"
+                data-element_type="widget"
+                data-e-type="widget"
+                data-widget_type="shortcode.default"
+                className="elementor-element elementor-element-admin-hero-widget elementor-widget elementor-widget-shortcode"
+              >
+                <div className="elementor-shortcode">
+                  <div className="job-hero" style={{ textAlign: "center" }}>
+                    <h1 style={{ fontSize: "48px", fontWeight: 600, color: "#1b254b", margin: 0 }}>
+                      Admin <span style={{ color: "#ff6b35" }}>Sign In</span>
+                    </h1>
+                    <p className="mt-4 text-sm text-gray-600">
+                      Enter the admin passcode to manage jobs, posts and messages.
+                    </p>
+                  </div>
+
+                  <div className="job-search-form" style={{ maxWidth: "400px", margin: "40px auto" }}>
+                    <AdminLogin />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
