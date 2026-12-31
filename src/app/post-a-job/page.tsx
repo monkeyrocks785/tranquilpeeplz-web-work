@@ -2,16 +2,24 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { RefChrome } from "@/ref/ref-shell";
 import { PostJobForm } from "@/components/post-job-form";
+import { JsonLd, breadcrumbJsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
   title: "Post a Job",
   description:
     "Post your job opening on Tranquil Peeplz. Submissions are reviewed by our team before going live on the board.",
+  alternates: { canonical: "/post-a-job" },
 };
 
 export default function PostAJobPage() {
   return (
     <RefChrome>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Post a Job", path: "/post-a-job" },
+        ])}
+      />
       <Suspense
         fallback={
           <div id="content" className="site-content">

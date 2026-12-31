@@ -3,6 +3,7 @@ import ref from "@/ref/pages/contact-us.json";
 import { RefShell } from "@/ref/ref-shell";
 import { refMetadata } from "@/ref/metadata";
 import { ContactForm } from "@/components/contact-form";
+import { JsonLd, breadcrumbJsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = refMetadata("/contact-us");
 
@@ -20,6 +21,12 @@ export const metadata: Metadata = refMetadata("/contact-us");
 export default function ContactUsPage() {
   return (
     <RefShell page={ref}>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact Us", path: "/contact-us" },
+        ])}
+      />
       <div id="content" className="site-content">
         <div className="ast-container">
           <div

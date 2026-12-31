@@ -15,11 +15,13 @@ export function refMetadata(route: string): Metadata {
   return {
     title: { absolute: entry.title },
     description: entry.description,
+    alternates: { canonical: route },
     ...(entry.ogImage
       ? {
           openGraph: {
             title: entry.title,
             description: entry.description,
+            url: route,
             images: [{ url: entry.ogImage }],
           },
         }

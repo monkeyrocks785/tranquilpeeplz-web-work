@@ -7,6 +7,7 @@ import { getJobBySlug, getAllJobSlugs, getOpenJobs } from "@/lib/jobs";
 import type { Job } from "@/lib/db/schema";
 import { formatSalary, formatExperience, formatDate } from "@/lib/utils";
 import { ApplyForm } from "@/components/apply-form";
+import { JsonLd, jobJsonLd, breadcrumbJsonLd } from "@/components/json-ld";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -25,10 +26,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${job.title} at ${job.companyName}`,
     description: job.summary,
+    alternates: { canonical: `/jobs/${slug}` },
     openGraph: {
       type: "article",
       title: `${job.title} — ${job.companyName}`,
       description: job.summary,
+      url: `/jobs/${slug}`,
     },
   };
 }
@@ -70,7 +73,16 @@ async function JobDetail({ params }: Props) {
 
 function JobBody({ job, related }: { job: Job; related: Awaited<ReturnType<typeof getOpenJobs>> }) {
   return (
-    <div id="content" className="site-content">
+    <>
+      <JsonLd data={jobJsonLd(job)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Job Search", path: "/job-search" },
+          { name: job.title, path: `/jobs/${job.slug}` },
+        ])}
+      />
+      <div id="content" className="site-content">
       <div className="ast-container">
         <div
           data-elementor-type="wp-page"
@@ -360,6 +372,7 @@ function JobBody({ job, related }: { job: Job; related: Awaited<ReturnType<typeo
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

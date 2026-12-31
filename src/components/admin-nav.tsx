@@ -5,6 +5,7 @@ import { logout } from "@/app/admin/actions";
 
 const TABS = [
   { key: "jobs", label: "Jobs" },
+  { key: "companies", label: "Companies" },
   { key: "applications", label: "Applications" },
   { key: "messages", label: "Messages" },
   { key: "email", label: "Email log" },

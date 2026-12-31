@@ -240,3 +240,58 @@ export async function setApplicationStatus(formData: FormData): Promise<void> {
   revalidateTag("jobs", { expire: 0 });
   redirect("/admin/dashboard?tab=applications");
 }
+
+/* --------------------------- Companies ---------------------------- */
+
+const companySchema = z.object({
+  id: z.uuid(),
+  name: z.string().trim().min(2, "Name must be at least 2 characters.").max(160),
+});
+
+/** Rename a company and its denormalised job rows in one transaction. */
+export async function renameCompany(formData: FormData): Promise<void> {
+  await requireAdmin();
+
+  const parsed = companySchema.safeParse({
+    id: formData.get("id"),
+    name: formData.get("name"),
+  });
+  if (!parsed.success) redirect("/admin/dashboard?tab=companies");
+
+  const { companies: companiesTable } = await import("@/lib/db/schema");
+  await db.transaction(async (tx) => {
+    await tx
+      .update(companiesTable)
+      .set({ name: parsed.data.name })
+      .where(eq(companiesTable.id, parsed.data.id));
+    await tx
+      .update(jobs)
+      .set({ companyName: parsed.data.name })
+      .where(eq(jobs.companyId, parsed.data.id));
+  });
+
+  revalidateTag("jobs", { expire: 0 });
+  redirect("/admin/dashboard?tab=companies");
+}
+
+/** Delete only when no jobs reference the company (keeps the board intact). */
+export async function deleteCompany(formData: FormData): Promise<void> {
+  await requireAdmin();
+
+  const id = String(formData.get("id") ?? "");
+  if (!z.uuid().safeParse(id).success) {
+    redirect("/admin/dashboard?tab=companies");
+  }
+
+  const { companies: companiesTable } = await import("@/lib/db/schema");
+  const { count } = await import("drizzle-orm");
+  const refs = await db
+    .select({ n: count() })
+    .from(jobs)
+    .where(eq(jobs.companyId, id));
+  if ((refs[0]?.n ?? 0) > 0) redirect("/admin/dashboard?tab=companies");
+
+  await db.delete(companiesTable).where(eq(companiesTable.id, id));
+  revalidateTag("jobs", { expire: 0 });
+  redirect("/admin/dashboard?tab=companies");
+}

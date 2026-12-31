@@ -13,6 +13,20 @@ const nextConfig: NextConfig = {
       source: "/ref-css/:path*",
       headers: [{ key: "Content-Type", value: "text/css; charset=utf-8" }],
     },
+    {
+      // Content-hashed-free but rarely changing captures: long cache, cheap
+      // to invalidate via filename when an asset is regenerated.
+      source: "/images/:path*",
+      headers: [
+        { key: "Cache-Control", value: "public, max-age=31536000, stale-while-revalidate=86400" },
+      ],
+    },
+    {
+      source: "/fonts/:path*",
+      headers: [
+        { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+      ],
+    },
   ],
   turbopack: {
     rules: {

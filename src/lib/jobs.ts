@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { jobs, companies, type Job } from "@/lib/db/schema";
 
@@ -30,6 +30,37 @@ export interface JobFilters {
   workMode?: string;
 }
 
+function openJobConditions(filters: JobFilters) {
+  const conditions = [eq(jobs.status, "open")];
+
+  if (filters.q) {
+    const like = `%${filters.q}%`;
+    conditions.push(
+      or(
+        ilike(jobs.title, like),
+        ilike(jobs.companyName, like),
+        ilike(jobs.summary, like),
+        // skills is jsonb — cast before ilike, or the query errors out
+        // (the catch-all below would silently return zero results)
+        sql`cast(${jobs.skills} as text) ilike ${like}`,
+      )!,
+    );
+  }
+  if (filters.industry) {
+    conditions.push(ilike(jobs.industry, filters.industry));
+  }
+  if (filters.employmentType) {
+    conditions.push(eq(jobs.employmentType, filters.employmentType as Job["employmentType"]));
+  }
+  if (filters.workMode) {
+    conditions.push(eq(jobs.workMode, filters.workMode as Job["workMode"]));
+  }
+  if (filters.location) {
+    conditions.push(ilike(jobs.location, `%${filters.location}%`));
+  }
+  return conditions;
+}
+
 /** Open roles for the board. Cached + tagged for admin approval invalidation. */
 export async function getOpenJobs(
   limit = 50,
@@ -40,33 +71,7 @@ export async function getOpenJobs(
   cacheTag("jobs");
 
   try {
-    const conditions = [eq(jobs.status, "open")];
-
-    if (filters.q) {
-      const like = `%${filters.q}%`;
-      conditions.push(
-        or(
-          ilike(jobs.title, like),
-          ilike(jobs.companyName, like),
-          ilike(jobs.summary, like),
-          // skills is jsonb — cast before ilike, or the query errors out
-          // (the catch-all below would silently return zero results)
-          sql`cast(${jobs.skills} as text) ilike ${like}`,
-        )!,
-      );
-    }
-    if (filters.industry) {
-      conditions.push(ilike(jobs.industry, filters.industry));
-    }
-    if (filters.employmentType) {
-      conditions.push(eq(jobs.employmentType, filters.employmentType as Job["employmentType"]));
-    }
-    if (filters.workMode) {
-      conditions.push(eq(jobs.workMode, filters.workMode as Job["workMode"]));
-    }
-    if (filters.location) {
-      conditions.push(ilike(jobs.location, `%${filters.location}%`));
-    }
+    const conditions = openJobConditions(filters);
 
     const rows = await db
       .select({
@@ -94,6 +99,58 @@ export async function getOpenJobs(
     return rows as JobSummary[];
   } catch {
     return [];
+  }
+}
+
+/** Paginated board query: one page of jobs + total count for page links. */
+export async function searchOpenJobs(
+  page: number,
+  perPage: number,
+  filters: JobFilters = {},
+): Promise<{ items: JobSummary[]; total: number; totalPages: number }> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("jobs");
+
+  try {
+    const conditions = openJobConditions(filters);
+
+    const [{ n }] = await db
+      .select({ n: count() })
+      .from(jobs)
+      .where(and(...conditions));
+
+    const total = n ?? 0;
+    const totalPages = Math.max(1, Math.ceil(total / perPage));
+    const safePage = Math.min(Math.max(1, page), totalPages);
+
+    const rows = await db
+      .select({
+        id: jobs.id,
+        slug: jobs.slug,
+        title: jobs.title,
+        companyName: jobs.companyName,
+        industry: jobs.industry,
+        location: jobs.location,
+        workMode: jobs.workMode,
+        employmentType: jobs.employmentType,
+        experienceMin: jobs.experienceMin,
+        experienceMax: jobs.experienceMax,
+        salaryMin: jobs.salaryMin,
+        salaryMax: jobs.salaryMax,
+        featured: jobs.featured,
+        summary: jobs.summary,
+        createdAt: jobs.createdAt,
+      })
+      .from(jobs)
+      .where(and(...conditions))
+      .orderBy(desc(jobs.featured), desc(jobs.createdAt))
+      .limit(perPage)
+      .offset((safePage - 1) * perPage);
+
+    return { items: rows as JobSummary[], total, totalPages };
+  } catch {
+    return { items: [], total: 0, totalPages: 1 };
   }
 }
 

@@ -12,21 +12,24 @@
    ------------------------------------------------------------------ */
 @font-face {
   font-family: "Chantilly";
-  src: url("/fonts/chantilly/chantillyregular.ttf") format("truetype");
+  src: url("/fonts/chantilly/chantillyregular.woff2") format("woff2"),
+       url("/fonts/chantilly/chantillyregular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Chantilly";
-  src: url("/fonts/chantilly/chantillybold.ttf") format("truetype");
+  src: url("/fonts/chantilly/chantillybold.woff2") format("woff2"),
+       url("/fonts/chantilly/chantillybold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Chantilly";
-  src: url("/fonts/chantilly/chantillyitalic.ttf") format("truetype");
+  src: url("/fonts/chantilly/chantillyitalic.woff2") format("woff2"),
+       url("/fonts/chantilly/chantillyitalic.ttf") format("truetype");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -339,12 +342,23 @@
   gap: 20px;
 }
 
+/*
+ * Mobile stacking for the search/post/apply forms. The reference's
+ * job_search plugin stylesheet (`tjp-style-css`) is injected after this
+ * file in the DOM and declares `.job-fields { repeat(4,1fr) }` and
+ * `.job-buttons { 4fr 1fr }` with no mobile rules of its own, so an
+ * equal-specificity media rule here loses the cascade (verified: fields
+ * stayed 4x56px at 375). `html body` lifts specificity above the plugin's
+ * class selectors without !important, leaving inline admin overrides
+ * (post-editor 1fr 220px) untouched. Desktop >768 keeps the plugin's
+ * 4-column layout byte-for-byte.
+ */
 @media (max-width: 768px) {
-  .job-fields,
-  .contact-fields-grid {
+  html body .job-fields,
+  html body .contact-fields-grid {
     grid-template-columns: 1fr;
   }
-  .job-buttons {
+  html body .job-buttons {
     grid-template-columns: 1fr;
   }
 }
@@ -503,4 +517,153 @@
 .job-apply-card .job-fields select,
 .job-apply-card .job-fields textarea {
   width: 100%;
+}
+
+/*
+ * Chantilly throughout (client requirement). Deliberately UNLAYERED so it
+ * beats both the @layer base rules above (Roboto/Roboto Slab) and Astra's
+ * `button,input,select,textarea { font-family: -apple-system,… }` stack.
+ * The ref's own Astra CSS already declares `body,h1..h6 { font-family:
+ * Chantilly,sans-serif }` — this extends that intent to form controls and
+ * to any route rendered without the reference stylesheets.
+ */
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+input,
+select,
+textarea {
+  font-family: "Chantilly", sans-serif;
+}
+
+/*
+ * Admin dashboard containers are hand-built stand-ins for Elementor
+ * `.e-con` wrappers (`data-elementor-id="0"` has no stylesheet), so the
+ * captured `.e-con-full e-flex e-grid` rules never match and the divs fall
+ * back to `display: inline` — the whole panel shrink-wraps to ~644px,
+ * looking like a mobile layout on desktop. Pin them explicitly.
+ */
+/*
+ * Elementor ships fixed section widths and side margins that overflow the
+ * viewport below desktop: home's feature section pins `--width:1100px`
+ * (overflows 768–1163px), and for-employer/staffing containers carry
+ * 10px/5px side margins while their parent `.e-con-inner` padding is
+ * zeroed at ≤1024px / ≤767px (the reference hides all of this with
+ * body overflow-x:hidden; the client wants real responsiveness). Only the
+ * broken ranges are touched — desktop >1163px keeps the captured layout
+ * byte-for-byte, and vertical margins (section spacing) are preserved.
+ */
+@media (min-width: 768px) and (max-width: 1163px) {
+  .elementor-element-ca36153 {
+    --width: 100% !important;
+  }
+}
+@media (max-width: 1024px) {
+  .elementor-element-df9ca11 {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+@media (max-width: 767px) {
+  .elementor-element-efad34b {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+/*
+ * The four hand-built pages (admin sign-in, admin dashboard, post-a-job,
+ * job detail) wrap their content in a fake `.elementor-0` page wrapper that
+ * sits as a flex item of Astra's row-direction `.ast-container` with
+ * flex-grow:0 — so it shrink-wraps to its content (admin login: 435px,
+ * dashboard: 763px at a 1425px viewport), which is exactly the "mobile
+ * layout on desktop" the client reported. Fill the container; the inner
+ * roots are already width:100% with centered max-widths.
+ */
+.elementor.elementor-0 {
+  width: 100%;
+}
+
+.elementor-element-admin-dashboard-root {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.elementor-element-admin-content,
+.elementor-element-admin-footer {
+  display: block !important;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.elementor-element-admin-content > .e-con-inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/*
+ * Companies tab at phone widths: the rename input ships a fixed 200px
+ * inline width (desktop behaviour), which sets the card's min-content at
+ * 339px inside a 295px column — 4px of horizontal scroll at 375. Let the
+ * control fill its row on phones only; inline desktop values are untouched
+ * above 767px. `!important` is required to beat React's inline style.
+ */
+@media (max-width: 767px) {
+  .admin-panel .job-card input[type="text"] {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+/*
+ * Tablet blowout fix: Elementor boxed containers keep their fixed
+ * `368px × 3` grid columns between 768–1163px, so min-content (1144px)
+ * inflates the parent track past the viewport — 391px of horizontal
+ * scroll on the home page (the reference has the same flaw). Make the
+ * tracks and their children fluid only in that range: desktop >1163px
+ * keeps the captured layout byte-for-byte, mobile <768px keeps the
+ * reference's own `repeat(1, 1fr)` collapse.
+ */
+@media (min-width: 768px) and (max-width: 1163px) {
+  .e-con-boxed > .e-con-inner {
+    width: 100% !important;
+    max-width: 100% !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)) !important;
+  }
+  .e-con-boxed > .e-con-inner > .elementor-element {
+    max-width: 100% !important;
+  }
+}
+
+/*
+ * WP Responsive Menu ships `html body div.wprm-wrapper, #wprmenu_bar {
+ * width: 103% }` — at 768px that is 776px, and the bar is position:fixed,
+ * so it escapes body's overflow-x:hidden and adds ~23px of horizontal
+ * scroll on every page (the reference has the same flaw). Pin to 100%.
+ */
+html body div.wprm-wrapper,
+#wprmenu_bar {
+  width: 100% !important;
+}
+
+/*
+ * Footer contact email has no break opportunity and overflows its narrow
+ * icon-box column at tablet widths (content gets clipped by the body's
+ * overflow-x:hidden). Let it wrap.
+ */
+.elementor-icon-box-description,
+.elementor-icon-box-description a {
+  overflow-wrap: anywhere;
 }

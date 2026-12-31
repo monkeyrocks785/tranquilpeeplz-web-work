@@ -285,7 +285,102 @@ async function main() {
        renders and the publish/unpublish action works on an existing post. */
     const hasEditorToggle = blogHtml.includes("New post");
     check("blog editor available", hasEditorToggle, "toggle present in blog tab");
+
+    /* 10. Companies tab: list + rename form + delete guard */
+    const compHtml = await (
+      await fetch(BASE + "/admin/dashboard?tab=companies", {
+        headers: { Cookie: adminCookie },
+      })
+    ).text();
+    const compForms = parseForms(compHtml);
+    const hasRename = compForms.some(
+      (f) => /\bRename\b/.test(f.text) && f.hidden.some((h) => h.name === "id"),
+    );
+    const hasDelete = compForms.some(
+      (f) => /\bDelete\b/.test(f.text) && f.hidden.some((h) => h.name === "id"),
+    );
+    check(
+      "admin companies panel",
+      hasRename && hasDelete,
+      `rename form=${hasRename}, delete form=${hasDelete}`,
+    );
+
+    /* Rename round-trip: change the name, change it back */
+    const renameForm = compForms.find(
+      (f) => /\bRename\b/.test(f.text) && f.hidden.some((h) => h.name === "id"),
+    );
+    if (renameForm) {
+      const id = renameForm.hidden.find((h) => h.name === "id")!.value;
+      const { Pool } = await import("pg");
+      const pool = new Pool({
+        connectionString: process.env.DATABASE_URL,
+        ssl: (process.env.DATABASE_URL ?? "").includes("sslmode=require")
+          ? { rejectUnauthorized: false }
+          : undefined,
+      });
+      const before = await pool.query(`SELECT name FROM companies WHERE id = $1`, [id]);
+      const original = before.rows[0]?.name as string;
+      const probe = `${original} (smoke)`;
+
+      const r1 = await postForm(
+        "/admin/dashboard?tab=companies",
+        renameForm,
+        { name: probe },
+        adminCookie,
+      );
+      const mid = await pool.query(`SELECT name FROM companies WHERE id = $1`, [id]);
+
+      const r2 = await postForm(
+        "/admin/dashboard?tab=companies",
+        renameForm,
+        { name: original },
+        adminCookie,
+      );
+      const after = await pool.query(`SELECT name FROM companies WHERE id = $1`, [id]);
+      await pool.end();
+      check(
+        "admin renames company",
+        r1.status === 303 &&
+          mid.rows[0]?.name === probe &&
+          r2.status === 303 &&
+          after.rows[0]?.name === original,
+        `HTTP ${r1.status}/${r2.status}, mid=${mid.rows[0]?.name}, restored=${after.rows[0]?.name}`,
+      );
+    } else {
+      check("admin renames company", false, "no rename form found");
+    }
   }
+
+  /* 11. SEO routes */
+  const robots = await fetch(BASE + "/robots.txt");
+  const sitemap = await fetch(BASE + "/sitemap.xml");
+  const smText = await sitemap.clone().text();
+  check(
+    "robots.txt",
+    robots.status === 200 && (await robots.text()).includes("Sitemap:"),
+    `HTTP ${robots.status}`,
+  );
+  check(
+    "sitemap.xml",
+    sitemap.status === 200 && smText.includes("<loc>"),
+    `HTTP ${sitemap.status}, locs=${(smText.match(/<loc>/g) || []).length}`,
+  );
+
+  /* 12. Job-search pagination: clamp + filter preservation */
+  const page1 = await (await fetch(BASE + "/job-search")).text();
+  const pageClamp = await fetch(BASE + "/job-search?page=999");
+  const clampHtml = await pageClamp.text();
+  const filtered = await fetch(
+    BASE + "/job-search?keyword=engineer&page=2",
+  );
+  check(
+    "job-search pagination",
+    pageClamp.status === 200 &&
+      clampHtml.includes("job-card") &&
+      filtered.status === 200 &&
+      page1.includes("job-card"),
+    `clamp=${pageClamp.status}, filtered=${filtered.status}`,
+  );
 }
 
 main().catch((e) => {

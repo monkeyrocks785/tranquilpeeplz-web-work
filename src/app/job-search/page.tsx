@@ -4,8 +4,9 @@ import Link from "next/link";
 import ref from "@/ref/pages/job-search.json";
 import { RefShell } from "@/ref/ref-shell";
 import { refMetadata } from "@/ref/metadata";
-import { getOpenJobs, type JobSummary } from "@/lib/jobs";
+import { searchOpenJobs, type JobSummary } from "@/lib/jobs";
 import { formatSalary, formatExperience, formatDate } from "@/lib/utils";
+import { JsonLd, breadcrumbJsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = refMetadata("/job-search");
 
@@ -18,6 +19,7 @@ interface Search {
   q?: string;
   industry?: string;
   type?: string;
+  page?: string;
 }
 
 interface Props {
@@ -48,6 +50,12 @@ function toSelectValue(v?: string): string {
 export default function JobSearchPage({ searchParams }: Props) {
   return (
     <RefShell page={ref}>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Job Search", path: "/job-search" },
+        ])}
+      />
       <Suspense
         fallback={
           <div id="content" className="site-content">
@@ -80,12 +88,27 @@ async function Results({ searchParams }: Props) {
 
   const typeFilter = mapJobType(jobType);
 
-  const jobs = await getOpenJobs(60, {
+  const PER_PAGE = 12;
+  const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
+
+  const { items, totalPages } = await searchOpenJobs(page, PER_PAGE, {
     q: keyword,
     location,
     industry: category,
     ...typeFilter,
   });
+
+  /** Preserve active filters across page links. */
+  const hrefFor = (n: number) => {
+    const p = new URLSearchParams();
+    if (keyword) p.set("keyword", keyword);
+    if (location) p.set("location", location);
+    if (category) p.set("category", category);
+    if (jobType) p.set("job_type", jobType);
+    if (n > 1) p.set("page", String(n));
+    const qs = p.toString();
+    return qs ? `/job-search?${qs}` : "/job-search";
+  };
 
   return (
     <div id="content" className="site-content">
@@ -157,7 +180,7 @@ async function Results({ searchParams }: Props) {
                 </form>
 
                 <div className="job-list">
-                  {jobs.length === 0 ? (
+                  {items.length === 0 ? (
                     <div className="job-card">
                       <h3 className="text-lg font-semibold text-[#1b254b]">
                         No matching roles right now
@@ -177,9 +200,55 @@ async function Results({ searchParams }: Props) {
                       </Link>
                     </div>
                   ) : (
-                    jobs.map((job) => <JobCard key={job.id} job={job} />)
+                    items.map((job) => <JobCard key={job.id} job={job} />)
                   )}
                 </div>
+
+                {totalPages > 1 ? (
+                  <div className="ast-pagination">
+                    <nav
+                      className="navigation pagination"
+                      aria-label="Job pagination"
+                    >
+                      <div className="nav-links">
+                        {page > 1 ? (
+                          <a className="prev page-numbers" href={hrefFor(page - 1)}>
+                            <span className="ast-left-arrow" aria-hidden="true">
+                              &larr;
+                            </span>{" "}
+                            Previous
+                          </a>
+                        ) : null}
+
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                          (n) =>
+                            n === page ? (
+                              <span
+                                key={n}
+                                aria-current="page"
+                                className="page-numbers current"
+                              >
+                                {n}
+                              </span>
+                            ) : (
+                              <a key={n} className="page-numbers" href={hrefFor(n)}>
+                                {n}
+                              </a>
+                            ),
+                        )}
+
+                        {page < totalPages ? (
+                          <a className="next page-numbers" href={hrefFor(page + 1)}>
+                            Next{" "}
+                            <span className="ast-right-arrow" aria-hidden="true">
+                              &rarr;
+                            </span>
+                          </a>
+                        ) : null}
+                      </div>
+                    </nav>
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>

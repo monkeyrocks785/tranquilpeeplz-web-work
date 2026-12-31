@@ -10,6 +10,7 @@ import { getPostBySlug, getAdjacentPosts, type PostSummary } from "@/lib/blog";
 import type { BlogPost } from "@/lib/db/schema";
 import { categoryClass, formatRefDate } from "@/lib/utils";
 import { CommentForm } from "@/components/blog/comment-form";
+import { JsonLd, postJsonLd, breadcrumbJsonLd } from "@/components/json-ld";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -55,10 +56,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.excerpt || undefined,
+    alternates: { canonical: `/blog/${slug}` },
     openGraph: {
       type: "article",
       title: post.title,
       description: post.excerpt || undefined,
+      url: `/blog/${slug}`,
       publishedTime: post.publishedAt?.toISOString(),
     },
   };
@@ -85,6 +88,14 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <RefShell page={page}>
+      <JsonLd data={postJsonLd(post)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" },
+          { name: post.title, path: `/blog/${post.slug}` },
+        ])}
+      />
       {flush ? (
         <FlushArticle post={post} />
       ) : (

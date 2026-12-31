@@ -1,16 +1,23 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RefChrome } from "@/ref/ref-shell";
 import { isAdmin } from "@/lib/admin";
 import { AdminNav, type AdminTab } from "@/components/admin-nav";
 import { JobsPanel } from "@/components/admin/jobs-panel";
+import { CompaniesPanel } from "@/components/admin/companies-panel";
 import { ApplicationsPanel } from "@/components/admin/applications-panel";
 import { MessagesPanel } from "@/components/admin/messages-panel";
 import { BlogPanel } from "@/components/admin/blog-panel";
 import { EmailPanel } from "@/components/admin/email-panel";
 
-const TABS: AdminTab[] = ["jobs", "applications", "messages", "email", "blog"];
+export const metadata: Metadata = {
+  title: "Admin Dashboard",
+  robots: { index: false, follow: false },
+};
+
+const TABS: AdminTab[] = ["jobs", "companies", "applications", "messages", "email", "blog"];
 
 interface Props {
   searchParams: Promise<{ tab?: string }>;
@@ -83,6 +90,7 @@ async function Shell({ searchParams }: Props) {
             >
               <div className="e-con-inner" style={{ padding: "40px 0" }}>
                 {tab === "jobs" ? <JobsPanel /> : null}
+                {tab === "companies" ? <CompaniesPanel /> : null}
                 {tab === "applications" ? <ApplicationsPanel /> : null}
                 {tab === "messages" ? <MessagesPanel /> : null}
                 {tab === "email" ? <EmailPanel /> : null}

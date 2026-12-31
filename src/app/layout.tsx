@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import manifest from "@/ref/manifest.json";
+import { JsonLd, siteJsonLd } from "@/components/json-ld";
 
 const home = (manifest as Record<string, { title: string; description: string }>)["/"];
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tranquilpeeplz.vercel.app"),
+  metadataBase: new URL("https://tranquilpeeplz.com"),
   title: {
     default: home.title,
     template: "%s - Tranquil Peeplz",
@@ -28,7 +29,18 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-US" dir="ltr">
-      <body>{children}</body>
+      <body>
+        {/* Critical font — preloaded so swap-to-Chantilly doesn't reflow */}
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href="/fonts/chantilly/chantillyregular.woff2"
+          crossOrigin="anonymous"
+        />
+        <JsonLd data={siteJsonLd} />
+        {children}
+      </body>
     </html>
   );
 }
