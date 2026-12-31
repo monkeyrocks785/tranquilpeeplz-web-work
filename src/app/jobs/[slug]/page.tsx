@@ -44,7 +44,7 @@ export default function JobDetailPage({ params }: Props) {
           <div id="content" className="site-content">
             <div className="ast-container">
               <div className="job-list">
-                <div className="job-card text-center text-sm text-gray-500">
+                <div className="job-card text-center text-sm text-gray-500 py-12">
                   Loading role…
                 </div>
               </div>
@@ -72,6 +72,9 @@ async function JobDetail({ params }: Props) {
 }
 
 function JobBody({ job, related }: { job: Job; related: Awaited<ReturnType<typeof getOpenJobs>> }) {
+  const salaryRange = job.salaryMin || job.salaryMax ? formatSalary(job.salaryMin, job.salaryMax) : null;
+  const experienceRange = formatExperience(job.experienceMin, job.experienceMax);
+
   return (
     <>
       <JsonLd data={jobJsonLd(job)} />
@@ -83,295 +86,356 @@ function JobBody({ job, related }: { job: Job; related: Awaited<ReturnType<typeo
         ])}
       />
       <div id="content" className="site-content">
-      <div className="ast-container">
-        <div
-          data-elementor-type="wp-page"
-          data-elementor-id="0"
-          className="elementor elementor-0"
-        >
+        <div className="ast-container">
           <div
-            data-id="job-detail-root"
-            data-element_type="container"
-            data-e-type="container"
-            className="elementor-element elementor-element-job-detail-root e-con-full e-flex e-con e-parent"
+            data-elementor-type="wp-page"
+            data-elementor-id="0"
+            className="elementor elementor-0"
           >
-            {/* Job Hero */}
             <div
-              data-id="job-detail-hero"
+              data-id="job-detail-root"
               data-element_type="container"
               data-e-type="container"
-              className="elementor-element elementor-element-job-detail-hero e-con-full e-flex e-con e-child"
+              className="elementor-element elementor-element-job-detail-root e-con-full e-flex e-con e-parent"
             >
+              {/* Job Hero Section */}
               <div
-                data-id="job-hero-widget"
-                data-element_type="widget"
-                data-e-type="widget"
-                data-widget_type="shortcode.default"
-                className="elementor-element elementor-element-job-hero-widget elementor-widget elementor-widget-shortcode"
-              >
-                <div className="elementor-shortcode">
-                  <div className="job-hero">
-                    <div className="job-hero-meta">
-                      <span className="text-xs font-medium uppercase tracking-wide" style={{ color: "#ff6b35" }}>
-                        {job.industry}
-                      </span>
-                      {job.featured ? (
-                        <span className="rounded bg-[#ff6b35] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
-                          Featured
-                        </span>
-                      ) : null}
-                    </div>
-                    <h1>{job.title}</h1>
-                    <div className="job-hero-company">
-                      <p className="text-lg text-body">{job.companyName}</p>
-                      <p className="text-sm text-gray-600">
-                        {job.location} · {job.workMode} · {job.employmentType} · Posted{" "}
-                        <time dateTime={job.createdAt.toISOString()}>
-                          {formatDate(job.createdAt)}
-                        </time>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Main content + apply sidebar */}
-            <div
-              data-id="job-main-grid"
-              data-element_type="container"
-              data-e-type="container"
-              className="elementor-element elementor-element-job-main-grid e-grid e-con-boxed e-con e-parent"
-            >
-              <div className="e-con-inner">
-                <div
-                  data-id="job-content"
-                  data-element_type="container"
-                  data-e-type="container"
-                  className="elementor-element elementor-element-job-content e-con-full e-flex e-con e-child"
-                >
-                  <div className="job-card job-detail-card">
-                    <div className="job-card-header">
-                      <Link
-                        href="/job-search"
-                        className="text-sm font-medium text-[#046bd2] hover:underline"
-                      >
-                        ← Back to job search
-                      </Link>
-                    </div>
-
-                    <p className="lead">{job.summary}</p>
-
-                    {job.description ? (
-                      <>
-                        <h2 className="mt-8 text-xl">About the Role</h2>
-                        <div className="mt-4 space-y-4">
-                          {job.description
-                            .split(/\n{2,}/)
-                            .filter(Boolean)
-                            .map((p) => (
-                              <p key={p.slice(0, 50)} className="leading-relaxed text-body">
-                                {p}
-                              </p>
-                            ))}
-                        </div>
-                      </>
-                    ) : null}
-
-                    {job.responsibilities.length > 0 ? (
-                      <>
-                        <h2 className="mt-8 text-xl">Responsibilities</h2>
-                        <ul className="list-check mt-4">
-                          {job.responsibilities.map((r) => (
-                            <li key={r}>{r}</li>
-                          ))}
-                        </ul>
-                      </>
-                    ) : null}
-
-                    {job.requirements.length > 0 ? (
-                      <>
-                        <h2 className="mt-8 text-xl">Requirements</h2>
-                        <ul className="list-check mt-4">
-                          {job.requirements.map((r) => (
-                            <li key={r}>{r}</li>
-                          ))}
-                        </ul>
-                      </>
-                    ) : null}
-
-                    {job.skills.length > 0 ? (
-                      <>
-                        <h2 className="mt-8 text-xl">Skills</h2>
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          {job.skills.map((s) => (
-                            <span
-                              key={s}
-                              className="rounded-full border border-[#ddd] bg-[#f5f5f5] px-4 py-1.5 text-sm text-gray-600"
-                            >
-                              {s}
-                            </span>
-                          ))}
-                        </div>
-                      </>
-                    ) : null}
-
-                    {/* Quick facts */}
-                    <div className="mt-10 job-facts">
-                      <h2 className="text-lg">Job Snapshot</h2>
-                      <dl className="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
-                        <div className="flex justify-between gap-4 border-b border-[#ddd] pb-2">
-                          <dt className="text-gray-600">Industry</dt>
-                          <dd className="font-medium capitalize text-[#1b254b]">{job.industry}</dd>
-                        </div>
-                        <div className="flex justify-between gap-4 border-b border-[#ddd] pb-2">
-                          <dt className="text-gray-600">Location</dt>
-                          <dd className="font-medium capitalize text-[#1b254b]">{job.location}</dd>
-                        </div>
-                        <div className="flex justify-between gap-4 border-b border-[#ddd] pb-2">
-                          <dt className="text-gray-600">Work mode</dt>
-                          <dd className="font-medium capitalize text-[#1b254b]">{job.workMode}</dd>
-                        </div>
-                        <div className="flex justify-between gap-4 border-b border-[#ddd] pb-2">
-                          <dt className="text-gray-600">Employment type</dt>
-                          <dd className="font-medium capitalize text-[#1b254b]">{job.employmentType}</dd>
-                        </div>
-                        <div className="flex justify-between gap-4 border-b border-[#ddd] pb-2">
-                          <dt className="text-gray-600">Experience</dt>
-                          <dd className="font-medium capitalize text-[#1b254b]">{formatExperience(job.experienceMin, job.experienceMax)}</dd>
-                        </div>
-                        {job.salaryMin || job.salaryMax ? (
-                          <div className="flex justify-between gap-4 border-b border-[#ddd] pb-2">
-                            <dt className="text-gray-600">Salary</dt>
-                            <dd className="font-medium text-[#1b254b]">{formatSalary(job.salaryMin, job.salaryMax)}</dd>
-                          </div>
-                        ) : null}
-                        <div className="flex justify-between gap-4 border-b border-[#ddd] pb-2">
-                          <dt className="text-gray-600">Openings</dt>
-                          <dd className="font-medium text-[#1b254b]">{job.openings}</dd>
-                        </div>
-                        <div className="flex justify-between gap-4 border-b border-[#ddd] pb-2">
-                          <dt className="text-gray-600">Posted</dt>
-                          <dd className="font-medium text-[#1b254b]">
-                            <time dateTime={job.createdAt.toISOString()}>
-                              {formatDate(job.createdAt)}
-                            </time>
-                          </dd>
-                        </div>
-                      </dl>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Apply sidebar */}
-                <div
-                  id="apply"
-                  data-id="job-apply-sidebar"
-                  data-element_type="container"
-                  data-e-type="container"
-                  className="elementor-element elementor-element-job-apply-sidebar e-con-full e-flex e-con e-child"
-                >
-                  <div className="job-card job-apply-card">
-                    <h2 className="text-xl">Apply for this role</h2>
-                    <p className="mt-2 text-sm text-gray-600">
-                      Our team reviews every application. If there&apos;s a fit,
-                      we&apos;ll brief you before any client interview.
-                    </p>
-                    <div className="mt-6">
-                      <ApplyForm jobId={job.id} jobTitle={job.title} />
-                    </div>
-                  </div>
-
-                  <div className="mt-5 job-card job-browse-card">
-                    <p className="text-sm text-gray-600">
-                      Want to see similar roles?{" "}
-                      <Link href="/job-search" className="font-medium text-[#ff6b35] no-underline">
-                        Browse the job board
-                      </Link>
-                      .
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Related jobs */}
-            {related.length > 0 ? (
-              <div
-                data-id="job-related"
+                data-id="job-detail-hero"
                 data-element_type="container"
                 data-e-type="container"
-                className="elementor-element elementor-element-job-related e-grid e-con-boxed e-con e-parent"
+                className="elementor-element elementor-element-job-detail-hero e-con-full e-flex e-con e-child"
               >
-                <div className="e-con-inner">
-                  <div
-                    data-id="related-title"
-                    data-element_type="widget"
-                    data-e-type="widget"
-                    data-widget_type="heading.default"
-                    className="elementor-element elementor-element-related-title elementor-widget elementor-widget-heading"
-                  >
-                    <h2 className="elementor-heading-title elementor-size-default">
-                      Similar Roles
-                    </h2>
-                  </div>
-                  <div className="job-list related-grid">
-                    {related.map((r) => (
-                      <Link key={r.id} href={`/jobs/${r.slug}`} className="job-card related-card no-underline">
-                        <span className="text-xs font-medium uppercase tracking-wide" style={{ color: "#ff6b35" }}>
-                          {r.industry}
-                        </span>
-                        <h3 className="mt-2 text-lg leading-snug text-[#1b254b]">{r.title}</h3>
-                        <p className="mt-1 text-sm text-gray-600">{r.companyName}</p>
-                        <p className="mt-3 text-sm text-gray-600">{r.location}</p>
-                      </Link>
-                    ))}
+                <div
+                  data-id="job-hero-widget"
+                  data-element_type="widget"
+                  data-e-type="widget"
+                  data-widget_type="shortcode.default"
+                  className="elementor-element elementor-element-job-hero-widget elementor-widget elementor-widget-shortcode"
+                >
+                  <div className="elementor-shortcode">
+                    <div className="job-hero-modern">
+                      <div className="job-hero-content">
+                        <div className="job-hero-meta">
+                          <span className="job-industry-tag">{job.industry}</span>
+                          {job.featured && (
+                            <span className="badge featured">Featured</span>
+                          )}
+                        </div>
+                        <h1>{job.title}</h1>
+                        <div className="job-hero-company">
+                          <div className="company-info">
+                            <p className="company-name">{job.companyName}</p>
+                            <p className="company-location">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="inline-icon">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                <circle cx="12" cy="10" r="3" />
+                              </svg>
+                              {job.location}
+                            </p>
+                          </div>
+                          <div className="job-meta-badges">
+                            <span className="meta-badge" title="Work mode">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="inline-icon">
+                                <path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10" />
+                                <path d="M16 19h6" />
+                                <path d="M19 22v-6" />
+                                <circle cx="9" cy="19" r="2" />
+                              </svg>
+                              {job.workMode}
+                            </span>
+                            <span className="meta-badge" title="Employment type">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="inline-icon">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                                <path d="M8 21h8M12 17v4" />
+                              </svg>
+                              {job.employmentType}
+                            </span>
+                            {salaryRange && (
+                              <span className="meta-badge salary" title="Salary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="inline-icon">
+                                  <line x1="12" y1="1" x2="12" y2="23" />
+                                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                                </svg>
+                                {salaryRange}
+                              </span>
+                            )}
+                            <time className="meta-badge posted" dateTime={job.createdAt.toISOString()} title="Posted date">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="inline-icon">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                <path d="M16 2v4M8 2v4M3 10h18" />
+                              </svg>
+                              Posted {formatDate(job.createdAt)}
+                            </time>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            ) : null}
 
-            {/* CTA band */}
-            <div
-              data-id="job-cta"
-              data-element_type="container"
-              data-e-type="container"
-              className="elementor-element elementor-element-job-cta e-con-full e-flex e-con e-parent"
-            >
+              {/* Main Content + Apply Sidebar */}
               <div
-                data-id="cta-content"
-                data-element_type="widget"
-                data-e-type="widget"
-                data-widget_type="text-editor.default"
-                className="elementor-element elementor-element-cta-content elementor-widget elementor-widget-text-editor"
+                data-id="job-main-grid"
+                data-element_type="container"
+                data-e-type="container"
+                className="elementor-element elementor-element-job-main-grid e-grid e-con-boxed e-con e-parent"
               >
-                <div className="job-card cta-card" style={{ background: "#046bd2", color: "#fff" }}>
-                  <h2 className="text-2xl text-white">Looking for Something Else?</h2>
-                  <p className="mt-4 text-white/85">
-                    We recruit across industries and functions &mdash; tell us what you&apos;re after and we&apos;ll search on your behalf.
-                  </p>
-                  <div className="mt-8 flex flex-wrap justify-center gap-3">
-                    <Link
-                      href="/job-search"
-                      className="btn btn-primary"
-                      style={{ background: "#fff", color: "#046bd2", border: "none" }}
-                    >
-                      Browse All Jobs
-                    </Link>
-                    <Link
-                      href="/contact-us"
-                      className="btn"
-                      style={{ border: "2px solid #fff", color: "#fff", background: "transparent" }}
-                    >
-                      Contact Us
-                    </Link>
+                <div className="e-con-inner">
+                  {/* Main Content */}
+                  <div
+                    data-id="job-content"
+                    data-element_type="container"
+                    data-e-type="container"
+                    className="elementor-element elementor-element-job-content e-con-full e-flex e-con e-child"
+                  >
+                    <div className="job-card job-detail-card">
+                      <div className="job-card-header">
+                        <Link
+                          href="/job-search"
+                          className="back-link"
+                          aria-label="Back to job search"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="back-icon">
+                            <path d="M19 12H5M12 19l-7-7 7-7" />
+                          </svg>
+                          Back to Job Search
+                        </Link>
+                      </div>
+
+                      {/* Quick Apply Bar */}
+                      <div className="quick-apply-bar">
+                        <div className="quick-apply-info">
+                          <span className="quick-apply-label">Quick Apply</span>
+                          <span className="quick-apply-desc">Takes 2 minutes — we&apos;ll review personally</span>
+                        </div>
+                        <Link href="#apply" className="quick-apply-btn">
+                          Apply Now
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="arrow-icon">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                          </svg>
+                        </Link>
+                      </div>
+
+                      {/* Summary */}
+                      <p className="job-summary-lead">{job.summary}</p>
+
+                      {/* About the Role */}
+                      {job.description && (
+                        <section className="job-section">
+                          <h2 className="section-title">About the Role</h2>
+                          <div className="section-content prose">
+                            {job.description
+                              .split(/\n{2,}/)
+                              .filter(Boolean)
+                              .map((p) => (
+                                <p key={p.slice(0, 50)} className="leading-relaxed text-body">
+                                  {p}
+                                </p>
+                              ))}
+                          </div>
+                        </section>
+                      )}
+
+                      {/* Responsibilities */}
+                      {job.responsibilities.length > 0 && (
+                        <section className="job-section">
+                          <h2 className="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="section-icon">
+                              <path d="M9 11l3 3L22 4" />
+                              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" />
+                            </svg>
+                            Key Responsibilities
+                          </h2>
+                          <ul className="list-check-modern">
+                            {job.responsibilities.map((r) => (
+                              <li key={r}>{r}</li>
+                            ))}
+                          </ul>
+                        </section>
+                      )}
+
+                      {/* Requirements */}
+                      {job.requirements.length > 0 && (
+                        <section className="job-section">
+                          <h2 className="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="section-icon">
+                              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                              <path d="M22 4L12 14.01l-3-3" />
+                            </svg>
+                            Requirements
+                          </h2>
+                          <ul className="list-check-modern">
+                            {job.requirements.map((r) => (
+                              <li key={r}>{r}</li>
+                            ))}
+                          </ul>
+                        </section>
+                      )}
+
+                      {/* Skills */}
+                      {job.skills.length > 0 && (
+                        <section className="job-section">
+                          <h2 className="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="section-icon">
+                              <path d="M12 20h9" />
+                              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                            </svg>
+                            Skills & Technologies
+                          </h2>
+                          <div className="skills-cloud">
+                            {job.skills.map((s) => (
+                              <span key={s} className="skill-tag">
+                                {s}
+                              </span>
+                            ))}
+                          </div>
+                        </section>
+                      )}
+
+                      {/* Job Facts / Snapshot */}
+                      <section className="job-section job-facts-section">
+                        <h2 className="section-title">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="section-icon">
+                            <rect x="3" y="3" width="7" height="9" />
+                            <rect x="14" y="3" width="7" height="5" />
+                            <rect x="14" y="12" width="7" height="9" />
+                            <rect x="3" y="16" width="7" height="5" />
+                          </svg>
+                          Job Snapshot
+                        </h2>
+                        <dl className="facts-grid">
+                          <div className="fact-item">
+                            <dt>Industry</dt>
+                            <dd>{job.industry}</dd>
+                          </div>
+                          <div className="fact-item">
+                            <dt>Location</dt>
+                            <dd>{job.location}</dd>
+                          </div>
+                          <div className="fact-item">
+                            <dt>Work Mode</dt>
+                            <dd>{job.workMode}</dd>
+                          </div>
+                          <div className="fact-item">
+                            <dt>Employment Type</dt>
+                            <dd>{job.employmentType}</dd>
+                          </div>
+                          <div className="fact-item">
+                            <dt>Experience</dt>
+                            <dd>{experienceRange}</dd>
+                          </div>
+                          {salaryRange && (
+                            <div className="fact-item">
+                              <dt>Salary Range</dt>
+                              <dd>{salaryRange}</dd>
+                            </div>
+                          )}
+                          <div className="fact-item">
+                            <dt>Openings</dt>
+                            <dd>{job.openings}</dd>
+                          </div>
+                          <div className="fact-item">
+                            <dt>Posted</dt>
+                            <dd>
+                              <time dateTime={job.createdAt.toISOString()}>
+                                {formatDate(job.createdAt)}
+                              </time>
+                            </dd>
+                          </div>
+                        </dl>
+                      </section>
+                    </div>
+                  </div>
+
+                  {/* Apply Sidebar */}
+                  <div
+                    id="apply"
+                    data-id="job-apply-sidebar"
+                    data-element_type="container"
+                    data-e-type="container"
+                    className="elementor-element elementor-element-job-apply-sidebar e-con-full e-flex e-con e-child"
+                  >
+                    <div className="job-card job-apply-card sticky-sidebar">
+                      <div className="apply-card-header">
+                        <h2 className="apply-title">Apply for this role</h2>
+                        <p className="apply-subtitle">
+                          Our team reviews every application. If there&apos;s a fit,
+                          we&apos;ll brief you before any client interview.
+                        </p>
+                      </div>
+
+                      <div className="apply-card-body">
+                        <ApplyForm jobId={job.id} jobTitle={job.title} />
+                      </div>
+
+                      <div className="apply-card-footer">
+                        <p className="apply-note">
+                          By applying, you agree to our <a href="/privacy-policy" className="underline">Privacy Policy</a> and allow us to share your profile with the hiring company.
+                        </p>
+                      </div>
+                    </div>
+
+                    {related.length > 0 && (
+                      <div className="job-card job-related-card">
+                        <h3 className="related-title">Similar Roles</h3>
+                        <div className="related-list">
+                          {related.map((r) => (
+                            <Link key={r.id} href={`/jobs/${r.slug}`} className="related-card no-underline">
+                              <span className="related-industry">{r.industry}</span>
+                              <h4 className="related-role-title">{r.title}</h4>
+                              <div className="related-meta">
+                                <span>{r.companyName}</span>
+                                <span>{r.location}</span>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                        <Link href="/job-search" className="view-all-related">
+                          View all {related.length + 1}+ similar roles
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="arrow-icon">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                          </svg>
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* CTA Band */}
+              <div
+                data-id="job-cta"
+                data-element_type="container"
+                data-e-type="container"
+                className="elementor-element elementor-element-job-cta e-con-full e-flex e-con e-parent"
+              >
+                <div
+                  data-id="cta-content"
+                  data-element_type="widget"
+                  data-e-type="widget"
+                  data-widget_type="text-editor.default"
+                  className="elementor-element elementor-element-cta-content elementor-widget elementor-widget-text-editor"
+                >
+                  <div className="job-card cta-card-modern">
+                    <h2 className="cta-title">Looking for Something Else?</h2>
+                    <p className="cta-text">
+                      We recruit across industries and functions — tell us what you&apos;re after and we&apos;ll search on your behalf.
+                    </p>
+                    <div className="cta-actions">
+                      <Link href="/job-search" className="cta-btn cta-btn-primary">
+                        Browse All Jobs
+                      </Link>
+                      <Link href="/contact-us" className="cta-btn cta-btn-secondary">
+                        Contact Us
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
       </div>
     </>
   );
