@@ -668,6 +668,25 @@ html body div.wprm-wrapper,
   overflow-wrap: anywhere;
 }
 
+/*
+ * Job Search page: the shortcode widget (.elementor-element-1da08a0) is
+ * constrained by Elementor's CSS to ~946px (--content-width: min(100%, 1500px)
+ * with padding on parent). Force full-width on our page so the hero, form,
+ * and results use the full container.
+ * The widget is inside .elementor-element-9871b12 (flex container) which has
+ * padding-left/right: 10px. We target both.
+ */
+.elementor-element-1da08a0 {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* Ensure the flex parent doesn't add unwanted padding */
+.elementor-element-9871b12 {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
 /* ========================================================================
  * MODERN JOB SEARCH PAGE STYLES
  * ======================================================================== */
