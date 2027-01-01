@@ -2491,3 +2491,23 @@ html body div.wprm-wrapper,
   color: #9ca3af;
   text-align: center;
 }
+
+/* ------------------------------------------------------------------
+   Mobile tap targets — footer social icons are 19x19 (ref parity);
+   expand the hit area to 24x24 (WCAG 2.5.8 AA) with an overlay
+   pseudo-element so layout and visuals stay pixel-identical.
+   ------------------------------------------------------------------ */
+@media (max-width: 768px) {
+  a.elementor-social-icon {
+    position: relative;
+  }
+  a.elementor-social-icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 24px;
+    height: 24px;
+  }
+}
