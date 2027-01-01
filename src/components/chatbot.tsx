@@ -176,62 +176,23 @@ function makeId(): string {
     : `m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-/**
- * History written by older chatbot versions may have a different shape
- * (e.g. quickReplies stored as a category string like "jobs" instead of
- * an array). Coerce everything to the current Message shape so stale
- * localStorage can never crash rendering.
- */
-function sanitizeMessage(raw: unknown): Message | null {
-  if (!raw || typeof raw !== "object") return null;
-  const m = raw as Record<string, unknown>;
-  if (typeof m.content !== "string") return null;
-  const role = m.role === "user" ? "user" : "assistant";
-  const ts = new Date(m.timestamp as string | number | Date);
-  const timestamp = isNaN(ts.getTime()) ? new Date() : ts;
-  const id =
-    typeof m.id === "string" && m.id
-      ? m.id
-      : `m-${timestamp.getTime()}-${Math.random().toString(36).slice(2)}`;
-  let quickReplies: string[] | undefined;
-  if (Array.isArray(m.quickReplies)) {
-    const arr = m.quickReplies.filter((r): r is string => typeof r === "string" && r.length > 0);
-    quickReplies = arr.length > 0 ? arr : undefined;
-  } else if (typeof m.quickReplies === "string" && m.quickReplies in QUICK_REPLIES) {
-    // legacy (overhaul-era) history stored a category name
-    quickReplies = QUICK_REPLIES[m.quickReplies as keyof typeof QUICK_REPLIES];
-  }
-  return { id, role, content: m.content, timestamp, quickReplies };
-}
-
 export function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          const msgs = parsed.map(sanitizeMessage).filter((m): m is Message => m !== null);
-          if (msgs.length > 0) return msgs;
-        }
-      }
-    } catch {
-      // Ignore parse errors — start fresh
-    }
-    return [];
-  });
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
-  // Save history to localStorage
+  // Session-only chat: every page refresh starts fresh. Also wipe any
+  // persisted history left behind by older versions on mount.
   useEffect(() => {
-    if (messages.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-50))); // Keep last 50
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Storage unavailable — nothing to clean
     }
-  }, [messages]);
+  }, []);
 
   // Scroll to bottom
   useEffect(() => {
@@ -336,7 +297,7 @@ export function Chatbot() {
                   <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                 </svg>
               </button>
-              <button onClick={handleClose} className="chatbot-btn" aria-label="Close chat">
+              <button onClick={handleClose} className="chatbot-btn" aria-label="Close chat" title="Close chat">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M18 6L6 18M6 6l12 12" />
                 </svg>

@@ -2021,6 +2021,7 @@ html body div.wprm-wrapper,
   right: 24px;
   width: 64px;
   height: 64px;
+  padding: 0;
   border-radius: 50%;
   background: linear-gradient(135deg, #1b254b 0%, #0d1a3a 100%);
   border: none;
@@ -2208,6 +2209,8 @@ html body div.wprm-wrapper,
 .chatbot-btn {
   width: 36px;
   height: 36px;
+  padding: 0;
+  flex-shrink: 0;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.15);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -2459,6 +2462,7 @@ html body div.wprm-wrapper,
 .chatbot-send-btn {
   width: 48px;
   height: 48px;
+  padding: 0;
   border-radius: 50%;
   background: #ff6b35;
   border: none;
