@@ -2480,39 +2480,3 @@ html body div.wprm-wrapper,
   color: #9ca3af;
   text-align: center;
 }
-
-
-
-
-
-/* Chatbot button fix - visible reset/close buttons with proper styling */
-.chatbot-btn {
-  width: 36px !important;
-  height: 36px !important;
-  border-radius: 10px !important;
-  background: rgba(255, 255, 255, 0.15) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  color: #fff !important;
-  cursor: pointer;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  transition: all 0.2s !important;
-}
-
-.chatbot-btn:hover {
-  background: rgba(255, 255, 255, 0.25) !important;
-  border-color: rgba(255, 255, 255, 0.4) !important;
-  transform: translateY(-1px) !important;
-}
-
-.chatbot-btn:active {
-  transform: translateY(0) !important;
-}
-
-.chatbot-btn svg {
-  width: 20px !important;
-  height: 20px !important;
-  stroke-width: 2.2 !important;
-  color: #fff !important;
-}
