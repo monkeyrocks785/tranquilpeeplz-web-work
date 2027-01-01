@@ -1,11 +1,11 @@
-﻿/* Tailwind v4 without preflight: the reference site ships Astra's own reset
+/* Tailwind v4 without preflight: the reference site ships Astra's own reset
    (main.min.css), so Tailwind's reset would fight it. Theme + utilities only. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
 /* ------------------------------------------------------------------
-   Chantilly ΓÇö brand display face, self-hosted from public/fonts.
+   Chantilly — brand display face, self-hosted from public/fonts.
    The reference declares `font-family: Chantilly` everywhere but ships no
    @font-face (visitors there fall back to sans-serif); we load the real
    brand face as chosen for this rebuild.
@@ -36,7 +36,7 @@
 }
 
 /* ------------------------------------------------------------------
-   Tranquil Peeplz design system ΓÇö tokens used by the hand-built React
+   Tranquil Peeplz design system — tokens used by the hand-built React
    pages (forms, admin, job listings). Reference CSS is unlayered and
    wins any conflict; these fill the gaps for React-only markup.
    ------------------------------------------------------------------ */
@@ -60,7 +60,7 @@
   --color-success: #0d8037;
   --color-danger: #dc2626;
 
-  /* Typography ΓÇö Roboto body, Roboto Slab headings, Chantilly display */
+  /* Typography — Roboto body, Roboto Slab headings, Chantilly display */
   --font-sans: "Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
   --font-slab: "Roboto Slab", Georgia, serif;
@@ -206,7 +206,7 @@
   /* Reference parity: its .card has no border (white bg, 12px radius,
      soft shadow come from the captured head CSS, which every route loads).
      The 1px border we used to add leaked onto captured pages as a 2px
-     height delta ΓÇö removed. */
+     height delta — removed. */
   .card {
     background: var(--color-surface);
     border-radius: 8px;
@@ -281,7 +281,7 @@
    The reference carries these classes on benefit-card circles only so its
    own compound selector
    `.resion .w-16.h-16.rounded-full.flex.items-center.justify-center.mb-4{display:none}`
-   can match ΓÇö it defines no standalone .w-16/.h-16/.mb-4 rules, so the
+   can match — it defines no standalone .w-16/.h-16/.mb-4 rules, so the
    classes are inert there. Neutralize our generated utilities (unlayered,
    so they win over Tailwind) but leave `display` untouched so the
    reference's display:none still applies inside .resion. */
@@ -295,7 +295,7 @@
    The ref's job_search plugin CSS defines .job-fields (4-col grid),
    .job-buttons, .search-btn, .reset-btn, .job-hero, .job-search-form,
    .job-card, .job-list. We extend minimally for full-width fields,
-   contact fieldset, perks grid ΓÇö unlayered so they sit under ref rules. */
+   contact fieldset, perks grid — unlayered so they sit under ref rules. */
 .job-fields-full {
   display: grid;
   grid-template-columns: 1fr;
@@ -404,7 +404,7 @@
 }
 
 /* ------------------------ job detail page --------------------------
-   Ref visual language for /jobs/[slug] ΓÇö uses the job_search plugin's
+   Ref visual language for /jobs/[slug] — uses the job_search plugin's
    .job-hero / .job-card / .job-list styles as the base. */
 .job-hero-meta {
   display: flex;
@@ -522,9 +522,9 @@
 /*
  * Chantilly throughout (client requirement). Deliberately UNLAYERED so it
  * beats both the @layer base rules above (Roboto/Roboto Slab) and Astra's
- * `button,input,select,textarea { font-family: -apple-system,ΓÇª }` stack.
+ * `button,input,select,textarea { font-family: -apple-system,… }` stack.
  * The ref's own Astra CSS already declares `body,h1..h6 { font-family:
- * Chantilly,sans-serif }` ΓÇö this extends that intent to form controls and
+ * Chantilly,sans-serif }` — this extends that intent to form controls and
  * to any route rendered without the reference stylesheets.
  */
 body,
@@ -545,17 +545,17 @@ textarea {
  * Admin dashboard containers are hand-built stand-ins for Elementor
  * `.e-con` wrappers (`data-elementor-id="0"` has no stylesheet), so the
  * captured `.e-con-full e-flex e-grid` rules never match and the divs fall
- * back to `display: inline` ΓÇö the whole panel shrink-wraps to ~644px,
+ * back to `display: inline` — the whole panel shrink-wraps to ~644px,
  * looking like a mobile layout on desktop. Pin them explicitly.
  */
 /*
  * Elementor ships fixed section widths and side margins that overflow the
  * viewport below desktop: home's feature section pins `--width:1100px`
- * (overflows 768ΓÇô1163px), and for-employer/staffing containers carry
+ * (overflows 768–1163px), and for-employer/staffing containers carry
  * 10px/5px side margins while their parent `.e-con-inner` padding is
- * zeroed at Γëñ1024px / Γëñ767px (the reference hides all of this with
+ * zeroed at ≤1024px / ≤767px (the reference hides all of this with
  * body overflow-x:hidden; the client wants real responsiveness). Only the
- * broken ranges are touched ΓÇö desktop >1163px keeps the captured layout
+ * broken ranges are touched — desktop >1163px keeps the captured layout
  * byte-for-byte, and vertical margins (section spacing) are preserved.
  */
 @media (min-width: 768px) and (max-width: 1163px) {
@@ -580,7 +580,7 @@ textarea {
  * The four hand-built pages (admin sign-in, admin dashboard, post-a-job,
  * job detail) wrap their content in a fake `.elementor-0` page wrapper that
  * sits as a flex item of Astra's row-direction `.ast-container` with
- * flex-grow:0 ΓÇö so it shrink-wraps to its content (admin login: 435px,
+ * flex-grow:0 — so it shrink-wraps to its content (admin login: 435px,
  * dashboard: 763px at a 1425px viewport), which is exactly the "mobile
  * layout on desktop" the client reported. Fill the container; the inner
  * roots are already width:100% with centered max-widths.
@@ -616,7 +616,7 @@ textarea {
 /*
  * Companies tab at phone widths: the rename input ships a fixed 200px
  * inline width (desktop behaviour), which sets the card's min-content at
- * 339px inside a 295px column ΓÇö 4px of horizontal scroll at 375. Let the
+ * 339px inside a 295px column — 4px of horizontal scroll at 375. Let the
  * control fill its row on phones only; inline desktop values are untouched
  * above 767px. `!important` is required to beat React's inline style.
  */
@@ -629,8 +629,8 @@ textarea {
 
 /*
  * Tablet blowout fix: Elementor boxed containers keep their fixed
- * `368px ├ù 3` grid columns between 768ΓÇô1163px, so min-content (1144px)
- * inflates the parent track past the viewport ΓÇö 391px of horizontal
+ * `368px × 3` grid columns between 768–1163px, so min-content (1144px)
+ * inflates the parent track past the viewport — 391px of horizontal
  * scroll on the home page (the reference has the same flaw). Make the
  * tracks and their children fluid only in that range: desktop >1163px
  * keeps the captured layout byte-for-byte, mobile <768px keeps the
@@ -649,7 +649,7 @@ textarea {
 
 /*
  * WP Responsive Menu ships `html body div.wprm-wrapper, #wprmenu_bar {
- * width: 103% }` ΓÇö at 768px that is 776px, and the bar is position:fixed,
+ * width: 103% }` — at 768px that is 776px, and the bar is position:fixed,
  * so it escapes body's overflow-x:hidden and adds ~23px of horizontal
  * scroll on every page (the reference has the same flaw). Pin to 100%.
  */
@@ -950,6 +950,7 @@ html body div.wprm-wrapper,
   line-height: 1;
   cursor: pointer;
   border-radius: 50%;
+  text-decoration: none;
   transition: all 0.2s;
 }
 

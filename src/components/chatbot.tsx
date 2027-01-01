@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -53,11 +53,11 @@ const RESPONSES: Record<string, { content: string; quickReplies?: string[] }> = 
     quickReplies: QUICK_REPLIES.jobs,
   },
   "post a job": {
-    content: "Great! Employers can post jobs via our **Post a Job** page. It takes about 5 minutes ΓÇö fill in the role details, requirements, and your contact info. Our team reviews and approves within 24 hours.",
+    content: "Great! Employers can post jobs via our **Post a Job** page. It takes about 5 minutes — fill in the role details, requirements, and your contact info. Our team reviews and approves within 24 hours.",
     quickReplies: QUICK_REPLIES.employers,
   },
   "how to apply": {
-    content: "Applying is simple:\n1. Find a job you like\n2. Click **Apply Now**\n3. Fill in your details & upload resume\n4. Submit ΓÇö our team reviews every application personally\n\nYou'll hear back within 3-5 business days if there's a match.",
+    content: "Applying is simple:\n1. Find a job you like\n2. Click **Apply Now**\n3. Fill in your details & upload resume\n4. Submit — our team reviews every application personally\n\nYou'll hear back within 3-5 business days if there's a match.",
     quickReplies: QUICK_REPLIES.application,
   },
   "contact support": {
@@ -65,7 +65,7 @@ const RESPONSES: Record<string, { content: string; quickReplies?: string[] }> = 
     quickReplies: QUICK_REPLIES.general,
   },
   "search by location": {
-    content: "On the Job Search page, use the **Location** field ΓÇö type a city (Bangalore, Mumbai, Delhi, etc.) or select **Remote** for work-from-home roles. The datalist suggests major cities as you type.",
+    content: "On the Job Search page, use the **Location** field — type a city (Bangalore, Mumbai, Delhi, etc.) or select **Remote** for work-from-home roles. The datalist suggests major cities as you type.",
     quickReplies: QUICK_REPLIES.jobs,
   },
   "filter by industry": {
@@ -77,23 +77,23 @@ const RESPONSES: Record<string, { content: string; quickReplies?: string[] }> = 
     quickReplies: QUICK_REPLIES.jobs,
   },
   "salary ranges": {
-    content: "Salary ranges are shown on job cards and detail pages when provided by the employer. Not all listings include this ΓÇö you can always ask during the interview process.",
+    content: "Salary ranges are shown on job cards and detail pages when provided by the employer. Not all listings include this — you can always ask during the interview process.",
     quickReplies: QUICK_REPLIES.jobs,
   },
   "pricing plans": {
-    content: "We offer flexible plans for employers:\nΓÇó **Single Job Post** ΓÇö Γé╣4,999 (30 days)\nΓÇó **5-Job Pack** ΓÇö Γé╣19,999 (60 days)\nΓÇó **Unlimited Monthly** ΓÇö Γé╣49,999/mo\n\nAll include candidate screening, dashboard access, and featured placement options.",
+    content: "We offer flexible plans for employers:\n• **Single Job Post** — ₹4,999 (30 days)\n• **5-Job Pack** — ₹19,999 (60 days)\n• **Unlimited Monthly** — ₹49,999/mo\n\nAll include candidate screening, dashboard access, and featured placement options.",
     quickReplies: QUICK_REPLIES.employers,
   },
   "candidate screening": {
-    content: "Our team manually reviews every application. We shortlist candidates matching your criteria and send you a curated list with resume highlights ΓÇö saving you hours of screening time.",
+    content: "Our team manually reviews every application. We shortlist candidates matching your criteria and send you a curated list with resume highlights — saving you hours of screening time.",
     quickReplies: QUICK_REPLIES.employers,
   },
   "employer dashboard": {
-    content: "Once you post a job, you get access to the **Employer Dashboard** where you can:\nΓÇó View all applications\nΓÇó Filter by status (New, Reviewing, Interview, Offered)\nΓÇó Download candidate CVs\nΓÇó Update job status\nΓÇó Message candidates directly",
+    content: "Once you post a job, you get access to the **Employer Dashboard** where you can:\n• View all applications\n• Filter by status (New, Reviewing, Interview, Offered)\n• Download candidate CVs\n• Update job status\n• Message candidates directly",
     quickReplies: QUICK_REPLIES.employers,
   },
   "resume tips": {
-    content: "Quick tips for a stronger resume:\nΓÇó Tailor keywords to the job description\nΓÇó Quantify achievements (\"increased sales by 23%\")\nΓÇó Keep it to 1-2 pages\nΓÇó Include relevant certifications\nΓÇó Use clean, scannable formatting",
+    content: "Quick tips for a stronger resume:\n• Tailor keywords to the job description\n• Quantify achievements (\"increased sales by 23%\")\n• Keep it to 1-2 pages\n• Include relevant certifications\n• Use clean, scannable formatting",
     quickReplies: QUICK_REPLIES.application,
   },
   "interview prep": {
@@ -101,7 +101,7 @@ const RESPONSES: Record<string, { content: string; quickReplies?: string[] }> = 
     quickReplies: QUICK_REPLIES.application,
   },
   "application status": {
-    content: "Log into your candidate account (or check email) for status updates. Stages: **Applied ΓåÆ Reviewing ΓåÆ Interview ΓåÆ Offered**. You'll get email notifications at each stage.",
+    content: "Log into your candidate account (or check email) for status updates. Stages: **Applied → Reviewing → Interview → Offered**. You'll get email notifications at each stage.",
     quickReplies: QUICK_REPLIES.application,
   },
   "withdraw application": {
@@ -109,7 +109,7 @@ const RESPONSES: Record<string, { content: string; quickReplies?: string[] }> = 
     quickReplies: QUICK_REPLIES.application,
   },
   "about tranquil peeplz": {
-    content: "Tranquil Peeplz is a recruitment agency transforming how organizations connect with talent. We combine technology with personal service ΓÇö every application is reviewed by a human, not just an algorithm.",
+    content: "Tranquil Peeplz is a recruitment agency transforming how organizations connect with talent. We combine technology with personal service — every application is reviewed by a human, not just an algorithm.",
     quickReplies: QUICK_REPLIES.general,
   },
   "privacy policy": {
@@ -117,7 +117,7 @@ const RESPONSES: Record<string, { content: string; quickReplies?: string[] }> = 
     quickReplies: QUICK_REPLIES.general,
   },
   "contact us": {
-    content: "Visit our **Contact Us** page for the form, or reach us directly:\n≡ƒôº support@tranquilpeeplz.com\n≡ƒô₧ +91-80-XXXX-XXXX\n≡ƒôì Bangalore, India",
+    content: "Visit our **Contact Us** page for the form, or reach us directly:\n📧 support@tranquilpeeplz.com\n📞 +91-80-XXXX-XXXX\n📍 Bangalore, India",
     quickReplies: QUICK_REPLIES.general,
   },
   "back to main menu": {
@@ -170,6 +170,40 @@ function getBotResponse(userInput: string): { content: string; quickReplies?: st
   };
 }
 
+function makeId(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+/**
+ * History written by older chatbot versions may have a different shape
+ * (e.g. quickReplies stored as a category string like "jobs" instead of
+ * an array). Coerce everything to the current Message shape so stale
+ * localStorage can never crash rendering.
+ */
+function sanitizeMessage(raw: unknown): Message | null {
+  if (!raw || typeof raw !== "object") return null;
+  const m = raw as Record<string, unknown>;
+  if (typeof m.content !== "string") return null;
+  const role = m.role === "user" ? "user" : "assistant";
+  const ts = new Date(m.timestamp as string | number | Date);
+  const timestamp = isNaN(ts.getTime()) ? new Date() : ts;
+  const id =
+    typeof m.id === "string" && m.id
+      ? m.id
+      : `m-${timestamp.getTime()}-${Math.random().toString(36).slice(2)}`;
+  let quickReplies: string[] | undefined;
+  if (Array.isArray(m.quickReplies)) {
+    const arr = m.quickReplies.filter((r): r is string => typeof r === "string" && r.length > 0);
+    quickReplies = arr.length > 0 ? arr : undefined;
+  } else if (typeof m.quickReplies === "string" && m.quickReplies in QUICK_REPLIES) {
+    // legacy (overhaul-era) history stored a category name
+    quickReplies = QUICK_REPLIES[m.quickReplies as keyof typeof QUICK_REPLIES];
+  }
+  return { id, role, content: m.content, timestamp, quickReplies };
+}
+
 export function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(() => {
@@ -177,10 +211,13 @@ export function Chatbot() {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        return parsed.map((m: Message) => ({ ...m, timestamp: new Date(m.timestamp) }));
+        if (Array.isArray(parsed)) {
+          const msgs = parsed.map(sanitizeMessage).filter((m): m is Message => m !== null);
+          if (msgs.length > 0) return msgs;
+        }
       }
     } catch {
-      // Ignore parse errors
+      // Ignore parse errors — start fresh
     }
     return [];
   });
@@ -203,7 +240,7 @@ export function Chatbot() {
 
   const addMessage = (role: "user" | "assistant", content: string, quickReplies?: string[]) => {
     const message: Message = {
-      id: crypto.randomUUID(),
+      id: makeId(),
       role,
       content,
       timestamp: new Date(),
@@ -244,7 +281,7 @@ export function Chatbot() {
     // Add welcome message if first visit
     if (messages.length === 0) {
       setTimeout(() => {
-        addMessage("assistant", "Hi! ≡ƒæï I'm the Tranquil Peeplz assistant. How can I help you today?", QUICK_REPLIES.initial);
+        addMessage("assistant", "Hi! 👋 I'm the Tranquil Peeplz assistant. How can I help you today?", QUICK_REPLIES.initial);
       }, WELCOME_DELAY);
     }
   };
@@ -253,7 +290,7 @@ export function Chatbot() {
     localStorage.removeItem(STORAGE_KEY);
     setMessages([]);
     setTimeout(() => {
-      addMessage("assistant", "Hi! ≡ƒæï I'm the Tranquil Peeplz assistant. How can I help you today?", QUICK_REPLIES.initial);
+      addMessage("assistant", "Hi! 👋 I'm the Tranquil Peeplz assistant. How can I help you today?", QUICK_REPLIES.initial);
     }, WELCOME_DELAY);
   };
 
@@ -291,7 +328,7 @@ export function Chatbot() {
             </div>
             <div className="chatbot-title">
               <h3>Tranquil Peeplz Assistant</h3>
-              <span className="chatbot-status">Online ΓÇó Typically replies in minutes</span>
+              <span className="chatbot-status">Online • Typically replies in minutes</span>
             </div>
             <div className="chatbot-actions">
               <button onClick={clearHistory} className="chatbot-btn" aria-label="Clear chat history" title="Clear history">
@@ -313,7 +350,7 @@ export function Chatbot() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
-                <p>Start a conversation ΓÇö ask me anything about jobs, hiring, or applications!</p>
+                <p>Start a conversation — ask me anything about jobs, hiring, or applications!</p>
               </div>
             )}
             {messages.map((msg) => (
@@ -338,7 +375,7 @@ export function Chatbot() {
                       {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </time>
                   </div>
-                  {msg.quickReplies && msg.quickReplies.length > 0 && (
+                  {Array.isArray(msg.quickReplies) && msg.quickReplies.length > 0 && (
                     <div className="chatbot-quick-replies" role="list" aria-label="Quick replies">
                       {msg.quickReplies.map((reply) => (
                         <button
@@ -397,7 +434,7 @@ export function Chatbot() {
                 </svg>
               </button>
             </form>
-            <p className="chatbot-hint">Press Enter to send ΓÇó Shift+Enter for new line</p>
+            <p className="chatbot-hint">Press Enter to send • Shift+Enter for new line</p>
           </div>
         </div>
       )}

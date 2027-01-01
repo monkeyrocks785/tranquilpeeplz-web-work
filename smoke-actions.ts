@@ -373,13 +373,21 @@ async function main() {
   const filtered = await fetch(
     BASE + "/job-search?keyword=engineer&page=2",
   );
+  const filteredHtml = await filtered.text();
+  /* Regression: onClick buttons in the server-rendered chips block used to
+     throw "Event handlers cannot be passed to Client Component props" and
+     stream an error page (digest) for every filtered URL. */
+  const ssrError = filteredHtml.includes('E{\\"digest\\"');
+  const chipsRendered = filteredHtml.includes("filter-chip-remove");
   check(
     "job-search pagination",
     pageClamp.status === 200 &&
       clampHtml.includes("job-card") &&
       filtered.status === 200 &&
-      page1.includes("job-card"),
-    `clamp=${pageClamp.status}, filtered=${filtered.status}`,
+      page1.includes("job-card") &&
+      !ssrError &&
+      chipsRendered,
+    `clamp=${pageClamp.status}, filtered=${filtered.status}, ssrError=${ssrError}, chips=${chipsRendered}`,
   );
 }
 
