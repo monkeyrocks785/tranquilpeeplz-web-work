@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import manifest from "@/ref/manifest.json";
 import { JsonLd, siteJsonLd } from "@/components/json-ld";
+import { Chatbot } from "@/components/chatbot";
 
 const home = (manifest as Record<string, { title: string; description: string }>)["/"];
 
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <JsonLd data={siteJsonLd} />
         {children}
+        <Chatbot />
       </body>
     </html>
   );
