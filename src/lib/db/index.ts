@@ -1,5 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { pgConnectionString } from "./pg-tls";
 import * as schema from "./schema";
 
 /**
@@ -23,15 +24,15 @@ const globalForDb = globalThis as unknown as {
 };
 
 function createPool(connectionString: string) {
+  // TLS comes from the URL's sslmode (pg parses it to `ssl: {}`); rewriting
+  // the deprecated `require` alias via pgConnectionString() silences pg's
+  // console warning with a byte-identical config. Local URLs without sslmode
+  // keep their plain, no-TLS behavior.
   return new Pool({
-    connectionString,
+    connectionString: pgConnectionString(connectionString),
     max: 10,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
-    // Aiven requires TLS; `?sslmode=require` in the URL handles it.
-    ssl: connectionString.includes("sslmode=require")
-      ? { rejectUnauthorized: false }
-      : undefined,
   });
 }
 

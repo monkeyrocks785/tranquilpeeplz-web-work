@@ -16,6 +16,7 @@ import { readFileSync } from "node:fs";
 import { count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { pgConnectionString } from "./pg-tls";
 import * as schema from "./schema";
 import { blogPosts, companies, jobs } from "./schema";
 
@@ -25,10 +26,7 @@ if (!url) {
   process.exit(1);
 }
 
-const pool = new Pool({
-  connectionString: url,
-  ssl: url.includes("sslmode=require") ? { rejectUnauthorized: false } : undefined,
-});
+const pool = new Pool({ connectionString: pgConnectionString(url) });
 const db = drizzle(pool, { schema });
 
 interface SeedJob {

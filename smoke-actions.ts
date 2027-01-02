@@ -7,6 +7,7 @@
  */
 import { config } from "dotenv";
 config({ path: ".env" });
+import { pgConnectionString } from "./src/lib/db/pg-tls";
 const BASE = process.env.SMOKE_BASE ?? "http://localhost:3111";
 
 interface Hidden {
@@ -259,10 +260,7 @@ async function main() {
       );
       const { Pool } = await import("pg");
       const pool = new Pool({
-        connectionString: process.env.DATABASE_URL,
-        ssl: (process.env.DATABASE_URL ?? "").includes("sslmode=require")
-          ? { rejectUnauthorized: false }
-          : undefined,
+        connectionString: pgConnectionString(process.env.DATABASE_URL ?? ""),
       });
       const rows = await pool.query(`SELECT status FROM jobs WHERE id = $1`, [jobId]);
       await pool.end();
@@ -313,10 +311,7 @@ async function main() {
       const id = renameForm.hidden.find((h) => h.name === "id")!.value;
       const { Pool } = await import("pg");
       const pool = new Pool({
-        connectionString: process.env.DATABASE_URL,
-        ssl: (process.env.DATABASE_URL ?? "").includes("sslmode=require")
-          ? { rejectUnauthorized: false }
-          : undefined,
+        connectionString: pgConnectionString(process.env.DATABASE_URL ?? ""),
       });
       const before = await pool.query(`SELECT name FROM companies WHERE id = $1`, [id]);
       const original = before.rows[0]?.name as string;

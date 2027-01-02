@@ -1,15 +1,13 @@
 import { config } from "dotenv";
 config({ path: ".env" });
 import { Pool } from "pg";
+import { pgConnectionString } from "./src/lib/db/pg-tls";
 
 /** Removes rows created by `npm run smoke`. */
 async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL missing");
-  const pool = new Pool({
-    connectionString: url,
-    ssl: url.includes("sslmode=require") ? { rejectUnauthorized: false } : undefined,
-  });
+  const pool = new Pool({ connectionString: pgConnectionString(url) });
 
   const jobs = await pool.query(
     `DELETE FROM jobs WHERE title LIKE 'Smoke Test%' RETURNING title`,
