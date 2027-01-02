@@ -1,59 +1,97 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { INDUSTRIES, LOCATIONS } from "@/lib/filters";
+
+/**
+ * A quick-reply button. Without `href` it sends its label back to the bot;
+ * with `href` it performs the action itself — the bot does it for the user
+ * (navigates to the filtered page) instead of telling them where to go.
+ */
+type Reply = {
+  label: string;
+  href?: string;
+  /** Assistant bubble shown right before navigating. */
+  confirm?: string;
+};
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: Date;
-  quickReplies?: string[];
+  quickReplies?: Reply[];
 }
 
 const STORAGE_KEY = "tranquilpeeplz-chat-history";
 const WELCOME_DELAY = 500;
 
-const QUICK_REPLIES = {
+const QUICK_REPLIES: Record<string, Reply[]> = {
   initial: [
-    "Find a job",
-    "Post a job",
-    "How to apply",
-    "Contact support",
+    { label: "Find a job" },
+    { label: "Post a job" },
+    { label: "How to apply" },
+    { label: "Contact support" },
   ],
   jobs: [
-    "Search by location",
-    "Filter by industry",
-    "Remote jobs only",
-    "Salary ranges",
+    { label: "Browse all jobs", href: "/job-search", confirm: "Here are all our open roles 👇" },
+    { label: "Filter by city" },
+    { label: "Filter by industry" },
+    { label: "Remote jobs only", href: "/job-search?job_type=Remote", confirm: "Showing fully remote roles 👇" },
   ],
   employers: [
-    "Post a job",
-    "Pricing plans",
-    "Candidate screening",
-    "Employer dashboard",
+    { label: "Open posting form", href: "/post-a-job", confirm: "Opening the job posting form — I'll wait right here 👇" },
+    { label: "Pricing plans" },
+    { label: "Candidate screening" },
+    { label: "Employer dashboard" },
   ],
   application: [
-    "Resume tips",
-    "Interview prep",
-    "Application status",
-    "Withdraw application",
+    { label: "Browse open roles", href: "/job-search", confirm: "Here are the roles you can apply to 👇" },
+    { label: "Resume tips" },
+    { label: "Interview prep" },
+    { label: "Application status" },
+    { label: "Withdraw application" },
   ],
   general: [
-    "About Tranquil Peeplz",
-    "Privacy policy",
-    "Contact us",
-    "Back to main menu",
+    { label: "About Tranquil Peeplz", href: "/about-us", confirm: "Opening our story 👇" },
+    { label: "Privacy policy", href: "/privacy-policy", confirm: "Opening the privacy policy 👇" },
+    { label: "Contact us", href: "/contact-us", confirm: "Opening the contact form 👇" },
+    { label: "Back to main menu" },
   ],
 };
 
-const RESPONSES: Record<string, { content: string; quickReplies?: string[] }> = {
+/** Every city as a one-click action into the filtered job search. */
+function cityReplies(): Reply[] {
+  return [
+    ...LOCATIONS.map((city) => ({
+      label: city,
+      href: `/job-search?location=${encodeURIComponent(city)}`,
+      confirm: `Here are the open roles in ${city} 👇`,
+    })),
+    { label: "All locations", href: "/job-search", confirm: "Showing every open role 👇" },
+  ];
+}
+
+/** Every industry as a one-click action into the filtered job search. */
+function industryReplies(): Reply[] {
+  return [
+    ...INDUSTRIES.map((ind) => ({
+      label: ind,
+      href: `/job-search?category=${encodeURIComponent(ind)}`,
+      confirm: `Here are the ${ind} roles 👇`,
+    })),
+    { label: "All industries", href: "/job-search", confirm: "Showing every open role 👇" },
+  ];
+}
+
+const RESPONSES: Record<string, { content: string; quickReplies?: Reply[] }> = {
   "find a job": {
-    content: "I can help you find your perfect role! Use our **Job Search** page to filter by keyword, location, industry, and job type. You can also browse all open positions directly.",
+    content: "What kind of role are you looking for? Pick an option below — I'll take you straight to the results.",
     quickReplies: QUICK_REPLIES.jobs,
   },
   "post a job": {
-    content: "Great! Employers can post jobs via our **Post a Job** page. It takes about 5 minutes — fill in the role details, requirements, and your contact info. Our team reviews and approves within 24 hours.",
+    content: "Great! Posting a role takes about 5 minutes — pick **Open posting form** below and I'll take you there. Fill in the role details, requirements, and your contact info; our team reviews and approves within 24 hours.",
     quickReplies: QUICK_REPLIES.employers,
   },
   "how to apply": {
@@ -61,20 +99,28 @@ const RESPONSES: Record<string, { content: string; quickReplies?: string[] }> = 
     quickReplies: QUICK_REPLIES.application,
   },
   "contact support": {
-    content: "You can reach our support team via the **Contact Us** page, or email us directly at **support@tranquilpeeplz.com**. We typically respond within 24 hours.",
+    content: "You can reach our support team directly — pick **Contact us** below and I'll open the form, or email us at **support@tranquilpeeplz.com**. We typically respond within 24 hours.",
     quickReplies: QUICK_REPLIES.general,
   },
   "search by location": {
-    content: "On the Job Search page, use the **Location** field — type a city (Bangalore, Mumbai, Delhi, etc.) or select **Remote** for work-from-home roles. The datalist suggests major cities as you type.",
-    quickReplies: QUICK_REPLIES.jobs,
+    content: "Which city do you want to work in? Pick one below and I'll open the filtered results for you.",
+    quickReplies: cityReplies(),
+  },
+  "filter by city": {
+    content: "Which city do you want to work in? Pick one below and I'll open the filtered results for you.",
+    quickReplies: cityReplies(),
   },
   "filter by industry": {
-    content: "The **Industry** filter lets you narrow results to specific sectors like Technology, Healthcare, Finance, Manufacturing, and more. Start typing to see suggestions.",
-    quickReplies: QUICK_REPLIES.jobs,
+    content: "Which industry are you interested in? Pick one below and I'll open the filtered results for you.",
+    quickReplies: industryReplies(),
   },
   "remote jobs only": {
-    content: "Select **Remote** in the **Job Type** dropdown on the Job Search page. This filters to fully remote positions only. You can also combine with keyword/industry filters.",
-    quickReplies: QUICK_REPLIES.jobs,
+    content: "Here are all our fully remote roles — pick below and I'll open them for you.",
+    quickReplies: [
+      { label: "Show remote jobs", href: "/job-search?job_type=Remote", confirm: "Showing fully remote roles 👇" },
+      { label: "Filter by city" },
+      { label: "Filter by industry" },
+    ],
   },
   "salary ranges": {
     content: "Salary ranges are shown on job cards and detail pages when provided by the employer. Not all listings include this — you can always ask during the interview process.",
@@ -117,7 +163,7 @@ const RESPONSES: Record<string, { content: string; quickReplies?: string[] }> = 
     quickReplies: QUICK_REPLIES.general,
   },
   "contact us": {
-    content: "Visit our **Contact Us** page for the form, or reach us directly:\n📧 support@tranquilpeeplz.com\n📞 +91-80-XXXX-XXXX\n📍 Bangalore, India",
+    content: "Reach us any way you like — pick **Contact us** below and I'll open the form, or email us at 📧 support@tranquilpeeplz.com / call 📞 +91-80-XXXX-XXXX. We're based in 📍 Bangalore, India.",
     quickReplies: QUICK_REPLIES.general,
   },
   "back to main menu": {
@@ -130,11 +176,34 @@ function normalizeInput(input: string): string {
   return input.toLowerCase().trim().replace(/[?.!,]/g, "");
 }
 
-function getBotResponse(userInput: string): { content: string; quickReplies?: string[] } {
+function getBotResponse(userInput: string): { content: string; quickReplies?: Reply[] } {
   const normalized = normalizeInput(userInput);
-  
+
   // Direct matches
   if (RESPONSES[normalized]) return RESPONSES[normalized];
+
+  // Exact city or industry typed by the user → offer the one-click action
+  const city = LOCATIONS.find((c) => c.toLowerCase() === normalized);
+  if (city) {
+    return {
+      content: `Good pick — here are the open roles in ${city} 👇`,
+      quickReplies: [
+        { label: `${city} jobs`, href: `/job-search?location=${encodeURIComponent(city)}`, confirm: `Here are the open roles in ${city} 👇` },
+        { label: "Pick another city" },
+        { label: "Browse all jobs", href: "/job-search", confirm: "Showing every open role 👇" },
+      ],
+    };
+  }
+  const industry = INDUSTRIES.find((i) => i.toLowerCase() === normalized);
+  if (industry) {
+    return {
+      content: `Here are the ${industry} roles we're hiring for 👇`,
+      quickReplies: [
+        { label: `${industry} jobs`, href: `/job-search?category=${encodeURIComponent(industry)}`, confirm: `Here are the ${industry} roles 👇` },
+        { label: "Pick another industry" },
+      ],
+    };
+  }
   
   // Keyword matching
   const keywords = [
@@ -177,6 +246,7 @@ function makeId(): string {
 }
 
 export function Chatbot() {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -199,7 +269,7 @@ export function Chatbot() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const addMessage = (role: "user" | "assistant", content: string, quickReplies?: string[]) => {
+  const addMessage = (role: "user" | "assistant", content: string, quickReplies?: Reply[]) => {
     const message: Message = {
       id: makeId(),
       role,
@@ -210,10 +280,12 @@ export function Chatbot() {
     setMessages((prev) => [...prev, message]);
   };
 
-  const handleSend = async () => {
-    if (!input.trim()) return;
-    const userMessage = input.trim();
-    setInput("");
+  const handleSend = async (text?: string) => {
+    // `text` lets quick replies send their label directly; typed input comes
+    // from the input box (cleared on send, so a draft survives a reply click).
+    const userMessage = (text ?? input).trim();
+    if (!userMessage) return;
+    if (text === undefined) setInput("");
     addMessage("user", userMessage);
 
     setIsTyping(true);
@@ -231,9 +303,15 @@ export function Chatbot() {
     }
   };
 
-  const handleQuickReply = (reply: string) => {
-    setInput(reply);
-    handleSend();
+  const handleQuickReply = (reply: Reply) => {
+    if (reply.href) {
+      // The bot does it: log the choice, confirm, and navigate there.
+      addMessage("user", reply.label);
+      if (reply.confirm) addMessage("assistant", reply.confirm);
+      router.push(reply.href);
+      return;
+    }
+    handleSend(reply.label);
   };
 
   const handleClose = () => setIsOpen(false);
@@ -340,12 +418,12 @@ export function Chatbot() {
                     <div className="chatbot-quick-replies" role="list" aria-label="Quick replies">
                       {msg.quickReplies.map((reply) => (
                         <button
-                          key={reply}
+                          key={reply.label}
                           onClick={() => handleQuickReply(reply)}
                           className="chatbot-quick-reply"
                           role="listitem"
                         >
-                          {reply}
+                          {reply.label}
                         </button>
                       ))}
                     </div>

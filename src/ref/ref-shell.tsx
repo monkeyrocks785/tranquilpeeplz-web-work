@@ -37,11 +37,14 @@ function BodyClasses({ classes }: { classes?: string }) {
 
 function Raw({ html }: { html?: string }) {
   if (!html) return null;
+  // The reference's mobile bar prints a "MENU" text label before the logo;
+  // the client wants the bar to show only logo + hamburger, so drop the label.
+  const fixed = html.replace(/MENU\s*(<a href="\/"><img class="bar_logo")/g, "$1");
   // The reference HTML ships inline scripts (marquee badge injection, lazy-load
   // fixes, etc.) that mutate the DOM at parse time, before React hydrates.
   // Those mutations are intentional — the live DOM is the source of truth — so
   // suppress the innerHTML comparison instead of letting React warn on it.
-  return <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: fixed }} />;
 }
 
 /**

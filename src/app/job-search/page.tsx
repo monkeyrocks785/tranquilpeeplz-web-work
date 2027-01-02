@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ref from "@/ref/pages/job-search.json";
@@ -7,8 +6,13 @@ import { refMetadata } from "@/ref/metadata";
 import { searchOpenJobs, type JobSummary } from "@/lib/jobs";
 import { formatSalary, formatExperience, formatDate } from "@/lib/utils";
 import { JsonLd, breadcrumbJsonLd } from "@/components/json-ld";
+import { SearchControls } from "@/components/job-search-controls";
 
 export const metadata: Metadata = refMetadata("/job-search");
+
+/* Live filtering awaits searchParams + the jobs query at the top of the page
+   (so the filter bar never unmounts mid-typing) — a blocking route by design. */
+export const instant = false;
 
 interface Search {
   keyword?: string;
@@ -44,36 +48,10 @@ function toSelectValue(v?: string): string {
   return "";
 }
 
-const INDUSTRIES = [
-  "Technology",
-  "Healthcare",
-  "Finance",
-  "Manufacturing",
-  "Retail",
-  "Education",
-  "Hospitality",
-  "Construction",
-  "Real Estate",
-  "Transportation",
-  "Media",
-  "Non-Profit",
-] as const;
-
-const LOCATIONS = [
-  "Bangalore",
-  "Mumbai",
-  "Delhi",
-  "Hyderabad",
-  "Chennai",
-  "Pune",
-  "Kolkata",
-  "Ahmedabad",
-  "Gurgaon",
-  "Noida",
-  "Remote",
-] as const;
-
-export default function JobSearchPage({ searchParams }: Props) {
+export default async function JobSearchPage({ searchParams }: Props) {
+  // Await searchParams at the page level (not inside a Suspense child) so the
+  // filter bar never unmounts while live filtering re-renders the results.
+  const sp = await searchParams;
   return (
     <RefShell page={ref}>
       <JsonLd
@@ -82,27 +60,12 @@ export default function JobSearchPage({ searchParams }: Props) {
           { name: "Job Search", path: "/job-search" },
         ])}
       />
-      <Suspense
-        fallback={
-          <div id="content" className="site-content">
-            <div className="ast-container">
-              <div className="job-list">
-                <div className="job-card text-center text-sm text-gray-500 py-12">
-                  Loading roles…
-                </div>
-              </div>
-            </div>
-          </div>
-        }
-      >
-        <Results searchParams={searchParams} />
-      </Suspense>
+      <Results sp={sp} />
     </RefShell>
   );
 }
 
-async function Results({ searchParams }: Props) {
-  const sp = await searchParams;
+async function Results({ sp }: { sp: Search }) {
 
   const keyword = sp.keyword?.trim() || sp.q?.trim() || undefined;
   const location = sp.location?.trim() || undefined;
@@ -181,125 +144,16 @@ async function Results({ searchParams }: Props) {
                   </div>
                 </div>
 
-                {/* Search & Filter Form */}
-                <form method="GET" action="/job-search" className="job-search-form-modern" noValidate>
-                  <div className="search-form-row">
-                    <div className="search-field-group">
-                      <label htmlFor="keyword" className="field-label">
-                        Keyword
-                      </label>
-                      <div className="input-with-icon">
-                        <svg className="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="11" cy="11" r="8" />
-                          <path d="M21 21l-4.35-4.35" />
-                        </svg>
-                        <input
-                          type="text"
-                          id="keyword"
-                          name="keyword"
-                          placeholder="Job title, keyword, or company"
-                          defaultValue={keyword ?? ""}
-                          className="search-input"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="search-field-group">
-                      <label htmlFor="location" className="field-label">
-                        Location
-                      </label>
-                      <div className="input-with-icon">
-                        <svg className="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                          <circle cx="12" cy="10" r="3" />
-                        </svg>
-                        <input
-                          type="text"
-                          id="location"
-                          name="location"
-                          placeholder="City, state, or 'Remote'"
-                          defaultValue={location ?? ""}
-                          className="search-input"
-                          list="location-suggestions"
-                        />
-                        <datalist id="location-suggestions">
-                          {LOCATIONS.map((loc) => (
-                            <option key={loc} value={loc} />
-                          ))}
-                        </datalist>
-                      </div>
-                    </div>
-
-                    <div className="search-field-group">
-                      <label htmlFor="category" className="field-label">
-                        Industry
-                      </label>
-                      <div className="input-with-icon">
-                        <svg className="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                          <path d="M8 21h8M12 17v4" />
-                        </svg>
-                        <input
-                          type="text"
-                          id="category"
-                          name="category"
-                          placeholder="All Industries"
-                          defaultValue={category ?? ""}
-                          className="search-input"
-                          list="industry-suggestions"
-                        />
-                        <datalist id="industry-suggestions">
-                          {INDUSTRIES.map((ind) => (
-                            <option key={ind} value={ind} />
-                          ))}
-                        </datalist>
-                      </div>
-                    </div>
-
-                    <div className="search-field-group">
-                      <label htmlFor="job_type" className="field-label">
-                        Type
-                      </label>
-                      <div className="select-wrapper">
-                        <select
-                          id="job_type"
-                          name="job_type"
-                          defaultValue={jobType ?? ""}
-                          className="search-select"
-                        >
-                          <option value="">All Types</option>
-                          <option value="Full-time">Full-time</option>
-                          <option value="Part-time">Part-time</option>
-                          <option value="Remote">Remote</option>
-                          <option value="Internship">Internship</option>
-                          <option value="Contract">Contract</option>
-                        </select>
-                        <svg className="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M6 9l6 6 6-6" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="search-form-actions">
-                    <button type="submit" className="search-btn-modern">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="btn-icon">
-                        <circle cx="11" cy="11" r="8" />
-                        <path d="M21 21l-4.35-4.35" />
-                      </svg>
-                      Search Jobs
-                    </button>
-                    {hasActiveFilters && (
-                      <a href="/job-search" className="reset-btn-modern">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="btn-icon">
-                          <path d="M3 3h18v18H3z" />
-                          <path d="M17 3a2.85 2.83 0 1 1 4 4" />
-                        </svg>
-                        Clear Filters
-                      </a>
-                    )}
-                  </div>
-                </form>
+                {/* Search & Filter Form — live filtering, no submit button */}
+                <SearchControls
+                  initial={{
+                    keyword: keyword ?? "",
+                    location: location ?? "",
+                    category: category ?? "",
+                    jobType: jobType ?? "",
+                  }}
+                  hasActiveFilters={Boolean(hasActiveFilters)}
+                />
 
                 {/* Active filter chips */}
                 {hasActiveFilters && (
