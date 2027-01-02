@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { INDUSTRIES, LOCATIONS } from "@/lib/filters";
 
@@ -85,37 +85,71 @@ function industryReplies(): Reply[] {
   ];
 }
 
+/**
+ * Where the conversation should go AFTER an action lands — keeps the flow
+ * going instead of dead-ending on the confirm bubble.
+ */
+function followUpsFor(href: string): Reply[] {
+  if (href.startsWith("/job-search")) {
+    return [
+      { label: "Filter by city" },
+      { label: "Filter by industry" },
+      { label: "Back to main menu" },
+    ];
+  }
+  if (href.startsWith("/post-a-job")) {
+    return [
+      { label: "Pricing plans" },
+      { label: "Candidate screening" },
+      { label: "Back to main menu" },
+    ];
+  }
+  if (href.startsWith("/contact-us")) {
+    return [
+      { label: "Find a job" },
+      { label: "Post a job" },
+      { label: "Back to main menu" },
+    ];
+  }
+  // about / privacy / anything else
+  return [
+    { label: "Find a job" },
+    { label: "Contact support" },
+    { label: "Back to main menu" },
+  ];
+}
+
 const RESPONSES: Record<string, { content: string; quickReplies?: Reply[] }> = {
   "find a job": {
-    content: "What kind of role are you looking for? Pick an option below — I'll take you straight to the results.",
+    content: "Sure — what are you after? You can browse everything that's open, or let me narrow it down by city or industry for you.",
     quickReplies: QUICK_REPLIES.jobs,
   },
   "post a job": {
-    content: "Great! Posting a role takes about 5 minutes — pick **Open posting form** below and I'll take you there. Fill in the role details, requirements, and your contact info; our team reviews and approves within 24 hours.",
+    content: "Happy to help 🙌 Posting takes about 5 minutes — pick **Open posting form** below and I'll take you there. Just fill in the role details, requirements, and your contact info; our team reviews everything within 24 hours.",
     quickReplies: QUICK_REPLIES.employers,
   },
   "how to apply": {
-    content: "Applying is simple:\n1. Find a job you like\n2. Click **Apply Now**\n3. Fill in your details & upload resume\n4. Submit — our team reviews every application personally\n\nYou'll hear back within 3-5 business days if there's a match.",
+    content: "Applying takes four quick steps:\n1. Find a job you like\n2. Click **Apply Now**\n3. Fill in your details and upload your resume\n4. Submit — a real person on our team reviews every application\n\nYou'll hear back within 3-5 business days if there's a match.",
     quickReplies: QUICK_REPLIES.application,
   },
   "contact support": {
-    content: "You can reach our support team directly — pick **Contact us** below and I'll open the form, or email us at **support@tranquilpeeplz.com**. We typically respond within 24 hours.",
+    content: "Of course — pick **Contact us** below and I'll open the form for you, or email **support@tranquilpeeplz.com** directly. We usually reply within a day.",
     quickReplies: QUICK_REPLIES.general,
   },
   "search by location": {
-    content: "Which city do you want to work in? Pick one below and I'll open the filtered results for you.",
+    content: "Which city should I look in? Pick one below and I'll open the results for you.",
     quickReplies: cityReplies(),
   },
   "filter by city": {
-    content: "Which city do you want to work in? Pick one below and I'll open the filtered results for you.",
+    content: "Which city should I look in? Pick one below and I'll open the results for you.",
     quickReplies: cityReplies(),
   },
   "filter by industry": {
-    content: "Which industry are you interested in? Pick one below and I'll open the filtered results for you.",
+    content: "Which industry interests you? Pick one below and I'll filter the roles for you.",
     quickReplies: industryReplies(),
   },
   "remote jobs only": {
-    content: "Here are all our fully remote roles — pick below and I'll open them for you.",
+    content: "Got it — I'll show you everything that's fully remote.",
     quickReplies: [
       { label: "Show remote jobs", href: "/job-search?job_type=Remote", confirm: "Showing fully remote roles 👇" },
       { label: "Filter by city" },
@@ -163,11 +197,11 @@ const RESPONSES: Record<string, { content: string; quickReplies?: Reply[] }> = {
     quickReplies: QUICK_REPLIES.general,
   },
   "contact us": {
-    content: "Reach us any way you like — pick **Contact us** below and I'll open the form, or email us at 📧 support@tranquilpeeplz.com / call 📞 +91-80-XXXX-XXXX. We're based in 📍 Bangalore, India.",
+    content: "You can reach us right here — pick **Contact us** below and I'll open the form, or email 📧 support@tranquilpeeplz.com / call 📞 +91-80-XXXX-XXXX. We're based in 📍 Bangalore, India.",
     quickReplies: QUICK_REPLIES.general,
   },
   "back to main menu": {
-    content: "How can I help you today?",
+    content: "No problem — what would you like to do?",
     quickReplies: QUICK_REPLIES.initial,
   },
 };
@@ -186,7 +220,7 @@ function getBotResponse(userInput: string): { content: string; quickReplies?: Re
   const city = LOCATIONS.find((c) => c.toLowerCase() === normalized);
   if (city) {
     return {
-      content: `Good pick — here are the open roles in ${city} 👇`,
+      content: `${city} it is — pick below and I'll open those roles for you.`,
       quickReplies: [
         { label: `${city} jobs`, href: `/job-search?location=${encodeURIComponent(city)}`, confirm: `Here are the open roles in ${city} 👇` },
         { label: "Pick another city" },
@@ -197,7 +231,7 @@ function getBotResponse(userInput: string): { content: string; quickReplies?: Re
   const industry = INDUSTRIES.find((i) => i.toLowerCase() === normalized);
   if (industry) {
     return {
-      content: `Here are the ${industry} roles we're hiring for 👇`,
+      content: `${industry} — good area. Pick below and I'll pull up those roles.`,
       quickReplies: [
         { label: `${industry} jobs`, href: `/job-search?category=${encodeURIComponent(industry)}`, confirm: `Here are the ${industry} roles 👇` },
         { label: "Pick another industry" },
@@ -234,7 +268,7 @@ function getBotResponse(userInput: string): { content: string; quickReplies?: Re
   
   // Default fallback
   return {
-    content: "I'm not sure I understand. Could you rephrase or choose from the quick replies below?",
+    content: "Hmm, I didn't quite get that 🤔 Could you rephrase it — or pick one of these:",
     quickReplies: QUICK_REPLIES.initial,
   };
 }
@@ -243,6 +277,17 @@ function makeId(): string {
   return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
     : `m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+/** Render **bold** spans without pulling in a markdown library. */
+function renderContent(content: string) {
+  return content.split(/\*\*(.+?)\*\*/g).map((part, i) =>
+    i % 2 === 1 ? (
+      <strong key={i}>{part}</strong>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  );
 }
 
 export function Chatbot() {
@@ -264,10 +309,10 @@ export function Chatbot() {
     }
   }, []);
 
-  // Scroll to bottom
+  // Scroll to bottom whenever the conversation (or typing state) changes
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, isTyping]);
 
   const addMessage = (role: "user" | "assistant", content: string, quickReplies?: Reply[]) => {
     const message: Message = {
@@ -277,10 +322,16 @@ export function Chatbot() {
       timestamp: new Date(),
       quickReplies,
     };
-    setMessages((prev) => [...prev, message]);
+    // Only the newest message may offer chips — older options retire the
+    // moment the conversation moves on (like a real assistant widget).
+    setMessages((prev) => [
+      ...prev.map((m) => (m.quickReplies ? { ...m, quickReplies: undefined } : m)),
+      message,
+    ]);
   };
 
   const handleSend = async (text?: string) => {
+    if (isTyping) return;
     // `text` lets quick replies send their label directly; typed input comes
     // from the input box (cleared on send, so a draft survives a reply click).
     const userMessage = (text ?? input).trim();
@@ -303,24 +354,36 @@ export function Chatbot() {
     }
   };
 
-  const handleQuickReply = (reply: Reply) => {
+  const handleQuickReply = async (reply: Reply) => {
+    if (isTyping) return;
     if (reply.href) {
-      // The bot does it: log the choice, confirm, and navigate there.
+      // The bot does it: log the choice, take a beat to "look it up",
+      // confirm, then navigate there with follow-up options ready.
       addMessage("user", reply.label);
-      if (reply.confirm) addMessage("assistant", reply.confirm);
+      setIsTyping(true);
+      await new Promise((r) => setTimeout(r, 700));
+      setIsTyping(false);
+      addMessage("assistant", reply.confirm ?? "Here you go 👇", followUpsFor(reply.href));
       router.push(reply.href);
       return;
     }
-    handleSend(reply.label);
+    await handleSend(reply.label);
   };
 
   const handleClose = () => setIsOpen(false);
   const handleOpen = () => {
     setIsOpen(true);
-    // Add welcome message if first visit
+    // Add welcome message if first visit — with a typing beat so the
+    // greeting feels like someone actually showing up.
     if (messages.length === 0) {
+      setIsTyping(true);
       setTimeout(() => {
-        addMessage("assistant", "Hi! 👋 I'm the Tranquil Peeplz assistant. How can I help you today?", QUICK_REPLIES.initial);
+        setIsTyping(false);
+        addMessage(
+          "assistant",
+          "Hi! 👋 I'm the Tranquil Peeplz assistant. I can help you find a role, apply for jobs, or answer questions about hiring — what can I do for you?",
+          QUICK_REPLIES.initial,
+        );
       }, WELCOME_DELAY);
     }
   };
@@ -328,8 +391,14 @@ export function Chatbot() {
   const clearHistory = () => {
     localStorage.removeItem(STORAGE_KEY);
     setMessages([]);
+    setIsTyping(true);
     setTimeout(() => {
-      addMessage("assistant", "Hi! 👋 I'm the Tranquil Peeplz assistant. How can I help you today?", QUICK_REPLIES.initial);
+      setIsTyping(false);
+      addMessage(
+        "assistant",
+        "Hi! 👋 I'm the Tranquil Peeplz assistant. I can help you find a role, apply for jobs, or answer questions about hiring — what can I do for you?",
+        QUICK_REPLIES.initial,
+      );
     }, WELCOME_DELAY);
   };
 
@@ -384,7 +453,7 @@ export function Chatbot() {
           </div>
 
           <div className="chatbot-messages" ref={chatContainerRef}>
-            {messages.length === 0 && (
+            {messages.length === 0 && !isTyping && (
               <div className="chatbot-empty">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -402,14 +471,14 @@ export function Chatbot() {
                     </svg>
                   ) : (
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M12 22c9.5 0 17-7.5 17-17S21.5 5 12 5 5 12.5 5 22s7.5 17 17 17z" />
-                      <path d="M12 14c-2.5 0-4.5 1.8-4.5 4s2 4 4.5 4 4.5-1.8 4.5-4-2-4-4.5-4z" />
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
                     </svg>
                   )}
                 </div>
                 <div className="chatbot-message-content">
                   <div className="chatbot-message-bubble">
-                    <div className="chatbot-message-text">{msg.content}</div>
+                    <div className="chatbot-message-text">{renderContent(msg.content)}</div>
                     <time className="chatbot-message-time" dateTime={msg.timestamp.toISOString()}>
                       {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </time>
@@ -473,7 +542,7 @@ export function Chatbot() {
                 </svg>
               </button>
             </form>
-            <p className="chatbot-hint">Press Enter to send • Shift+Enter for new line</p>
+            <p className="chatbot-hint">Press Enter to send</p>
           </div>
         </div>
       )}

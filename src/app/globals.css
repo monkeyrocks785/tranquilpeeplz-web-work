@@ -671,20 +671,27 @@ html body div.wprm-wrapper,
 /*
  * Job Search page: the shortcode widget (.elementor-element-1da08a0) is
  * constrained by Elementor's CSS to ~946px (--content-width: min(100%, 1500px)
- * with padding on parent). Force full-width on our page so the hero, form,
- * and results use the full container.
+ * with padding on parent). Give it a proper centered page container instead:
+ * max-width + side gutters so the hero, form, and results never hug the
+ * viewport edge ("no margins" complaint).
  * The widget is inside .elementor-element-9871b12 (flex container) which has
  * padding-left/right: 10px. We target both.
  */
 .elementor-element-1da08a0 {
   width: 100% !important;
-  max-width: none !important;
+  max-width: 1240px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 24px;
+  padding-right: 24px;
+  box-sizing: border-box;
 }
 
-/* Ensure the flex parent doesn't add unwanted padding */
-.elementor-element-9871b12 {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+@media (max-width: 640px) {
+  .elementor-element-1da08a0 {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 /* ========================================================================
@@ -798,7 +805,11 @@ html body div.wprm-wrapper,
   pointer-events: none;
 }
 
-.search-input {
+/* Scoped under the form: the captured WP chrome ships an inline
+   input[type="text"] { padding: 16px; font-size: 16px; height: 40px } rule
+   (specificity 0,1,1) which otherwise beats a bare .search-input (0,1,0) and
+   slides the placeholder under the icon. The scoped selector (0,2,0) wins. */
+.job-search-form-modern .search-input {
   width: 100%;
   height: 52px;
   padding: 0 18px 0 50px;
@@ -811,13 +822,13 @@ html body div.wprm-wrapper,
   box-sizing: border-box;
 }
 
-.search-input:focus {
+.job-search-form-modern .search-input:focus {
   outline: none;
   border-color: #ff6b35;
   box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.15);
 }
 
-.search-input::placeholder {
+.job-search-form-modern .search-input::placeholder {
   color: #9ca3af;
 }
 
@@ -865,6 +876,8 @@ html body div.wprm-wrapper,
 .search-form-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
   padding-top: 20px;
   border-top: 1px solid #f0f0f0;
@@ -903,14 +916,15 @@ html body div.wprm-wrapper,
   color: #374151;
 }
 
-/* Active Filters */
+/* Active filter chips — rendered inside .search-form-actions (below the
+   fields, above the card's bottom edge), so no border/margin of their own. */
 .active-filters {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid #f0f0f0;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .filter-chip {
@@ -947,9 +961,16 @@ html body div.wprm-wrapper,
   color: #ef4444;
 }
 
-/* Results Section */
+/* Results Section — fades gently on full navigations; dims while a live
+   filter request is in flight (html[data-filtering] set by SearchControls). */
 .job-results-section {
   animation: fadeIn 0.3s ease-out;
+  transition: opacity 0.2s ease;
+  padding-bottom: 64px;
+}
+
+html[data-filtering] .job-results-section {
+  opacity: 0.4;
 }
 
 @keyframes fadeIn {
@@ -1030,6 +1051,9 @@ html body div.wprm-wrapper,
 
 .job-card-header {
   display: flex;
+  /* Wrap the industry badge below the company name when the card is narrow
+     (keeps min-content small so cards never force horizontal overflow). */
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
@@ -1167,10 +1191,12 @@ html body div.wprm-wrapper,
   transform: translateX(4px);
 }
 
-/* No Results */
+/* No Results — span the whole grid instead of one narrow column */
 .no-results {
+  grid-column: 1 / -1;
   text-align: center;
-  padding: 60px 40px !important;
+  padding: 64px 24px !important;
+  background: #fafbfd;
 }
 
 .no-results-icon {
@@ -2424,7 +2450,9 @@ html body div.wprm-wrapper,
   gap: 10px;
 }
 
-.chatbot-input {
+/* Scoped: the captured chrome's inline input[type="text"] rule would
+   otherwise override height/padding/font-size (specificity 0,1,1 > 0,1,0). */
+.chatbot-input-area .chatbot-input {
   flex: 1;
   height: 48px;
   padding: 0 16px;

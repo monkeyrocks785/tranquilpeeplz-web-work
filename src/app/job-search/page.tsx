@@ -144,7 +144,8 @@ async function Results({ sp }: { sp: Search }) {
                   </div>
                 </div>
 
-                {/* Search & Filter Form — live filtering, no submit button */}
+                {/* Search & Filter Form — live filtering, no submit button.
+                    Active filter chips ride inside the card (actions row). */}
                 <SearchControls
                   initial={{
                     keyword: keyword ?? "",
@@ -153,45 +154,44 @@ async function Results({ sp }: { sp: Search }) {
                     jobType: jobType ?? "",
                   }}
                   hasActiveFilters={Boolean(hasActiveFilters)}
-                />
-
-                {/* Active filter chips */}
-                {hasActiveFilters && (
-                  <div className="active-filters" role="list" aria-label="Active filters">
-                    {keyword && (
-                      <span className="filter-chip" role="listitem">
-                        Keyword: &quot;{keyword}&quot;
-                        <a href={urlWithout("keyword")} className="filter-chip-remove" aria-label="Remove keyword filter">
-                          ×
-                        </a>
-                      </span>
-                    )}
-                    {location && (
-                      <span className="filter-chip" role="listitem">
-                        Location: {location}
-                        <a href={urlWithout("location")} className="filter-chip-remove" aria-label="Remove location filter">
-                          ×
-                        </a>
-                      </span>
-                    )}
-                    {category && (
-                      <span className="filter-chip" role="listitem">
-                        Industry: {category}
-                        <a href={urlWithout("category")} className="filter-chip-remove" aria-label="Remove industry filter">
-                          ×
-                        </a>
-                      </span>
-                    )}
-                    {jobType && (
-                      <span className="filter-chip" role="listitem">
-                        Type: {jobType}
-                        <a href={urlWithout("job_type")} className="filter-chip-remove" aria-label="Remove type filter">
-                          ×
-                        </a>
-                      </span>
-                    )}
-                  </div>
-                )}
+                >
+                  {hasActiveFilters && (
+                    <div className="active-filters" role="list" aria-label="Active filters">
+                      {keyword && (
+                        <span className="filter-chip" role="listitem">
+                          Keyword: &quot;{keyword}&quot;
+                          <a href={urlWithout("keyword")} className="filter-chip-remove" aria-label="Remove keyword filter">
+                            ×
+                          </a>
+                        </span>
+                      )}
+                      {location && (
+                        <span className="filter-chip" role="listitem">
+                          Location: {location}
+                          <a href={urlWithout("location")} className="filter-chip-remove" aria-label="Remove location filter">
+                            ×
+                          </a>
+                        </span>
+                      )}
+                      {category && (
+                        <span className="filter-chip" role="listitem">
+                          Industry: {category}
+                          <a href={urlWithout("category")} className="filter-chip-remove" aria-label="Remove industry filter">
+                            ×
+                          </a>
+                        </span>
+                      )}
+                      {jobType && (
+                        <span className="filter-chip" role="listitem">
+                          Type: {jobType}
+                          <a href={urlWithout("job_type")} className="filter-chip-remove" aria-label="Remove type filter">
+                            ×
+                          </a>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </SearchControls>
 
                 {/* Results Section */}
                 <div className="job-results-section">
